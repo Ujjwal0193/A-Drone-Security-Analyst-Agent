@@ -89,3 +89,10 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > here's the link: <app URL> · All the 3 points works properly [screenshot]
 - **Out:** link recorded in README, S5 check PASS, human check logged.
+
+## S3: Clips, zones, day manifest (2026-12-10, 22:35–22:40 IST) · Claude Code · Sonnet 5.5
+
+**Prompt**
+> start session 3
+- **Out:** tests first, then the motion probe, zone tool, manifest validation, four zone files with overlays, and `check.py s3` (PASS).
+- **Changed:** the drone clip failed the motion limit and was trimmed rather than the limit raised; two clips with unknown source were left out.

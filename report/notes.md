@@ -72,3 +72,9 @@
 - The runner shows each scenario's alerts compared with its expected file, so a reviewer can see correctness without running tests.
 - Frame captions and model replies are treated as untrusted: markdown is escaped before display.
 - Numbers: 315 tests; first live answer from Gemini 3.5 Flash-Lite, 2 tool calls, cited frame.
+
+## S3: Clips and the simulated day
+- Camera stillness is measured, not judged by eye: ORB matches with RANSAC give drift from the segment's first frame, limit 1% of frame width. It rejected the only drone clip (1.8%) until its first 4 s were trimmed (0.82%).
+- Two clips that looked usable from sampled frames measured as moving (22.6% and 1.08% drift).
+- Honest gaps for the report: no night footage, nobody waiting 60 s, composite "property" from 4 different places, replayed return visit, clips of 20–59 s.
+- Zones are drawn without a GUI: grid frame → polygons proposed by the agent → overlay PNG for human confirmation.

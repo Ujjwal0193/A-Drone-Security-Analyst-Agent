@@ -266,7 +266,37 @@ def s5() -> None:
     print(f"  ok origin/main: {len(files) - 1} files, no PDF, .env, secrets or raw clips")
 
 
-CHECKS = {"s1": s1, "s2": s2, "s4": s4, "s5": s5}
+def s3() -> None:
+    from core import manifest
+    from scripts.probe_clips import MOTION_THRESHOLD, probe
+
+    data = ROOT / "data"
+    day = manifest.load_manifest(data / "day_manifest.yaml")
+    require(3 <= len({s.clip for s in day.segments}) <= 5, "the day needs 3 to 5 clips")
+    clips, moving = {}, []
+    for segment in day.segments:
+        path = data / segment.clip
+        require(path.is_file(), f"{segment.id}: missing clip {segment.clip}")
+        info = probe(path, segment.clip_start_s, segment.clip_end_s)
+        clips[segment.clip] = (info.duration_s, info.width, info.height)
+        ok = info.motion <= MOTION_THRESHOLD
+        if not ok:
+            moving.append(segment.id)
+        print(
+            f"  {'ok' if ok else 'FAIL'} {segment.id} {segment.property_start:%H:%M} "
+            f"{segment.camera_zone}: {path.name} {info.width}x{info.height} "
+            f"{segment.clip_start_s:g}-{segment.clip_end_s:g} s of {info.duration_s:.1f} s, "
+            f"motion {info.motion:.4f} (limit {MOTION_THRESHOLD})"
+        )
+    require(not moving, f"camera moves in {moving}")
+    found = manifest.problems(data, clips)
+    require(not found, "\n    " + "\n    ".join(found))
+    print("  ok manifest, ranges, zone polygons, source URLs and overlays")
+    for gap in day.known_gaps:
+        print(f"  known gap: {gap}")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5}
 
 
 def main() -> int:
