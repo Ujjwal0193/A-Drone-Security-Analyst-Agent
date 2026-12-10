@@ -1,0 +1,19 @@
+# Confidential brief: never commit or push
+FlytBase Agentic AI Assignment - Campus.pdf
+*:Zone.Identifier
+
+# Secrets
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Large raw media (only processed outputs ship)
+data/clips_raw/
+perception/cache/
+*.pt

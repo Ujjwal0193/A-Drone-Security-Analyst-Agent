@@ -1,0 +1,31 @@
+# AI Usage Log
+
+This feeds report §10 ("How I used AI") and the process part of the video. One entry per notable prompt: when, tool/model, prompt as written, what came out, what I changed.
+
+## S0: Planning (2026-12-10) · Claude Code · Opus 5.5 · high
+
+**1. First prompt**
+> Read @"FlytBase Agentic AI Assignment - Campus.pdf" and analyze the problem, the acceptance criteria, etc and then brainstorm how to do this project properly and then tell me.
+- **Out:** an analysis of the grading (code isn't reviewed; innovation is the largest criterion at 30%), a proposed architecture, 7 innovation ideas, risks, and a question: real video or text only?
+- **What I did:** I had already written my own detailed plan (v1) before this, so I asked for a comparison.
+
+**2. Compare plans**
+> I would use the resources/APIs which are free to use. Now then compare your plan with @Drone_Security_Agent_Project_Plan.md. Tell me which plan or part of plan is good … any detail or case or edge case is missing in the plan. Which is better?
+- **Out:** my v1 plan was judged the better base. Claude found 12 gaps, including:
+  - a contradiction: "no torch online" vs a MiniLM query encoder
+  - a 1–3 min clip can't show "entered twice today"
+  - daytime footage labelled "midnight"
+  - two sources of "zone" with no precedence rule
+  - free-tier rate limits
+  - deploying too late
+- **AI mistake caught / changed:** Claude proposed filming my own footage. I said I can't (working in a room, no car), so it designed a simulated day from stock clips instead.
+
+**3. Decide and update**
+> In the 3 ideas from mine to add section - What purpose would point 2 serve? … I want this project to be more impactful and fulfilling to the company's requirements for the role. If doing all those fulfills it then implement it … Accordingly update the plan.
+- **Out:** plan v2 with a change table (§0.1), scope tiers, a free-tier strategy, a safety-over-security guard and a generated eval suite.
+- **What I changed:** I made Claude justify each change against the brief and the role; anything that didn't serve them was moved to Next steps.
+
+**4. Session workflow**
+> Make workdone.md … create a skill to update it … a markdown file listing each session's task, what and why, quality bars, tools + permission, the check (pass/fail), where finished things go, the goal in one sentence; model and effort per scenario; tell me to commit and update workdone at the end.
+- **Out:** `SESSIONS.md`, `CLAUDE.md`, the `/update-workdone` skill, `workdone.md`.
+- **Why I did this:** separate sessions on Claude Pro keep token use low and stop the agent from drifting off the goal.
