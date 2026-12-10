@@ -36,3 +36,14 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 > start session 1
 - **Out:** the whole S1 build with tests first (schemas, parser, telemetry, index, 8 scenarios, check script); `S1 PASS`, 118 tests.
 - **What I changed:** nothing during the build; I then asked Claude to commit.
+
+## S2: Event builder, rules, safety guard (2026-12-10, 15:46–15:57 IST) · Claude Code · Sonnet 5.5
+
+**6. Session start with a model-switch condition**
+> start session 2 and remind me to switch to Opus high only if a bug survives 2 attempts.
+- **Out:** the S2 build with tests first (zones, event builder, 12 rules, safety guard, end-to-end path); `S2 PASS`, 241 tests.
+- **AI mistake caught:** Claude's own review found that a later low battery rewrote an hours-old alert. The first fix failed its test; the second passed, so no switch to Opus.
+
+**7. Commit and log**
+> commit and then /update-workdone
+- **Out:** commit `24ab764` (checked for secrets and the PDF first; not pushed) and this log update.

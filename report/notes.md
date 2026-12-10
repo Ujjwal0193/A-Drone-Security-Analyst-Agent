@@ -33,3 +33,5 @@
 - Libraries added: shapely (point-in-polygon, line crossing; brings numpy) and PyYAML (rule file).
 - Result: 8/8 scenarios raise exactly the expected alerts, written in S1 before the engine existed; 241 tests.
 - AI process: tests first per module. Review of its own code found a bug the tests missed (a later low battery rewrote an hours-old alert); reproduced with a test, then fixed in two steps.
+- Time: S2 took about 10 minutes against a 2-hour box, from one prompt, because S0 fixed the contracts, check and expected answers in advance.
+- Trade-off to state: the sliding cooldown favours quiet over reminders; an intruder who stays raises one alert, which only changes if its severity rises or safety overrides it.
