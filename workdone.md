@@ -10,7 +10,7 @@
 
 - **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - Licence terms for the 5 YouTube recordings are not recorded (user states they hold it): add them to `data/SOURCES.md`.
+  - YouTube recordings: licence recorded in `data/SOURCES.md` (recorded by the user, who holds the licence; user's statement, 2026-12-11).
   - The app sleeps after 12 h without traffic: open it daily during the review window.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
 - **For S7:**
