@@ -132,6 +132,7 @@ class AlertBook:
         alert = draft.model_copy(
             update={
                 "alert_id": f"AL-{len(self.alerts) + 1:04d}",
+                "raised_at": now,
                 "incident_id": self._incident(draft, now, category),
             }
         )

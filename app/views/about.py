@@ -1,8 +1,9 @@
 import streamlit as st
 
 from app import common
+from core.manifest import load_manifest
 
-common.header("Drone Security Analyst Agent")
+common.header("About and evaluation")
 st.markdown(
     "A docked drone patrols a property. This agent reads its camera descriptions and "
     "telemetry, logs what it sees, raises alerts with a recommended drone action, and "
@@ -35,7 +36,28 @@ st.markdown(
     "- Model chain: Gemini, then Groq, then plain templates. All on free tiers."
 )
 st.subheader("Data in this build")
+day = load_manifest(common.DATA / "day_manifest.yaml")
 st.markdown(
-    "The recordings here are **scripted text scenarios**, not real drone footage. "
-    "Video perception is not part of this build yet."
+    f"- **Video day:** {len(day.segments)} segments from "
+    f"{len({s.clip for s in day.segments})} stock and screen-recorded clips, placed on one "
+    "simulated day at a composite property. Replayed segments are disclosed: "
+    + ", ".join(f"{s.id} replays {s.replay_of}" for s in day.segments if s.replay_of)
+    + ".\n"
+    "- **Telemetry** is generated for each flight, with a scripted battery drop at "
+    + ", ".join(f"{d.at:%H:%M:%S} (to {d.level:.0f} %)" for d in day.battery_drops)
+    + ".\n"
+    f"- **Text scenarios:** {len(common.scenario_names())} scripted recordings written as "
+    "camera descriptions plus telemetry, each with its expected alerts."
+)
+with st.expander("Known gaps of the video day"):
+    st.markdown("\n".join(f"- {common.plain(g)}" for g in day.known_gaps))
+with st.expander("Video sources and licences"):
+    st.markdown((common.DATA / "SOURCES.md").read_text())
+
+st.subheader("Evaluation")
+st.markdown(
+    "- Deterministic tests (pytest, LLM mocked) cover the parser, events, rules, safety guard, "
+    "index, agent tools and every page of this app.\n"
+    "- Each text scenario is checked against its expected alerts on the Scenario runner page.\n"
+    "- Vehicle re-identification threshold: chosen by a sweep, above every known-different pair."
 )

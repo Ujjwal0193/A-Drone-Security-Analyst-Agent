@@ -380,3 +380,17 @@ def test_a_later_flight_does_not_rewrite_an_old_alert():
     first, second = raised(engine, "RESTRICTED_ZONE")
     assert not first.overridden_by_safety and first.drone_action.startswith("TRACK")
     assert second.overridden_by_safety and second.drone_action == "RETURN_TO_DOCK"
+
+
+def test_an_alert_records_when_it_was_raised_not_only_when_the_subject_was_first_seen():
+    # VIDEO confirms a track after 3 frames: the event is dated to the first sighting
+    engine = watch(Engine(load_rules(), config=VIDEO), DAY, 2, [person("restricted_area")])
+    (alert,) = raised(engine, "RESTRICTED_ZONE")
+    assert alert.ts == DAY
+    assert alert.raised_at == DAY + timedelta(seconds=2)
+
+
+def test_a_safety_alert_is_raised_when_it_happens():
+    engine = watch(new_engine(), DAY, 0, [], battery=15)
+    (alert,) = raised(engine, "LOW_BATTERY")
+    assert alert.raised_at == alert.ts == DAY

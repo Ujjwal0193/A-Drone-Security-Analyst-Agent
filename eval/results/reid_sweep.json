@@ -5,13 +5,21 @@
   "same": "parked in the same spot of the same camera in two segments (no replays)",
   "different": "two same-class vehicles on screen together, boxes not overlapping"
  },
- "vehicle_tracks": 421,
- "with_embedding": 405,
+ "vehicle_tracks": 426,
+ "with_embedding": 410,
  "labelled_pairs": [
   {
    "name": "the blue SUV of s1 is recognised in the replayed segment",
    "a": "s1:1",
    "b": "s9:1",
+   "same_vehicle": true,
+   "score": 1.0,
+   "merged_at_chosen_tau": true
+  },
+  {
+   "name": "the blue SUV of s1 is recognised again in the second replay",
+   "a": "s1:1",
+   "b": "s12:1",
    "same_vehicle": true,
    "score": 1.0,
    "merged_at_chosen_tau": true
@@ -26,7 +34,7 @@
   }
  ],
  "known_same_pairs": 32,
- "known_different_pairs": 27264,
+ "known_different_pairs": 27267,
  "score_quantiles_min_p5_p50_p95_p99_max": {
   "same": [
    0.8011,
@@ -48,7 +56,7 @@
  "pair_rates": [
   {
    "tau": 0.6,
-   "false_accept_rate": 0.856,
+   "false_accept_rate": 0.8559,
    "false_reject_rate": 0.0
   },
   {

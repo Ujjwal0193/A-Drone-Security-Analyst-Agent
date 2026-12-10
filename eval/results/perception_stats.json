@@ -1,10 +1,10 @@
 {
  "device": "cuda",
- "footage_s": 398.6,
- "detector_seconds_when_first_run": 82.1,
- "frames_tracked": 1996,
- "frames_indexed": 816,
- "tracks": 616,
+ "footage_s": 419.1,
+ "detector_seconds_when_first_run": 97.6,
+ "frames_tracked": 2099,
+ "frames_indexed": 861,
+ "tracks": 621,
  "entities": {
   "car": 364,
   "truck": 18,
@@ -12,27 +12,27 @@
   "bicycle": 1
  },
  "returning_vehicles": {
-  "V-001": 2,
-  "V-002": 2,
-  "V-004": 2,
-  "V-005": 2
+  "V-001": 3,
+  "V-002": 3,
+  "V-004": 3,
+  "V-005": 3
  },
- "events": 1242,
- "alerts": 0,
- "captions": 99,
- "captions_without_a_model": 0,
- "attributes_read": 591,
+ "events": 1272,
+ "alerts": 35,
+ "captions": 144,
+ "captions_without_a_model": 53,
+ "attributes_read": 596,
  "gemini_requests_this_run": 0,
  "gemini_attribute_requests_this_run": 0,
  "answers_by_model_this_run": {},
  "last_model_error": "",
  "step_seconds": {
   "detect_and_track": 0.2,
-  "attributes": 7.6,
-  "embeddings": 15.2,
+  "attributes": 8.2,
+  "embeddings": 15.8,
   "re_id_and_sweep": 1.0,
   "events_and_rules": 1.4,
-  "thumbnails_and_captions": 9.5,
+  "thumbnails_and_captions": 10.3,
   "annotated_clips": 0.0,
   "database": 0.3
  }

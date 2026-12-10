@@ -4,19 +4,26 @@ import streamlit as st
 
 from agent.qa import Answer, ask
 from agent.tools import Toolbox
-from app import common
+from app import cache, common
 from core.index import Index
 
 MAX_QUESTION = 300
 
 
-def show(reply: Answer) -> None:
+def show(reply: Answer, cached: bool = False) -> None:
     st.markdown(common.plain(reply.answer))
     if reply.citations:
         st.markdown(
-            "Evidence: " + ", ".join(f"frame {c.frame_id} ({c.ts[11:19]})" for c in reply.citations)
+            "Evidence: "
+            + ", ".join(
+                f"frame {c.frame_id}" + (f" ({c.ts[11:19]})" if c.ts else "")
+                for c in reply.citations
+            )
         )
-    if reply.mode == "agent":
+    if cached:
+        writer = f"the agent ({reply.provider})" if reply.mode == "agent" else "a template"
+        st.caption(f"Instant answer from the cache, written by {writer} when this build was made.")
+    elif reply.mode == "agent":
         st.caption(f"Agent answer from {reply.provider}")
     else:
         st.caption("Template answer: a keyword search, no language model.")
@@ -28,38 +35,40 @@ def show(reply: Answer) -> None:
 
 
 common.header("Ask the agent")
-names = common.scenario_names()
 recording = st.selectbox(
-    "Recording",
-    names,
-    index=names.index("night_intrusion"),
-    key="recording",
+    "Recording", list(common.RECORDINGS), format_func=common.RECORDINGS.get, key="recording"
 )
 history = st.session_state.setdefault("history", {}).setdefault(recording, [])
 
+if (day := cache.summary(recording)) is not None:
+    with st.expander("Summary of this recording", expanded=not history):
+        st.markdown(common.plain(day.text))
+
+st.caption("Try one of these, or type your own question below.")
 clicked = None
-for i, (column, starter) in enumerate(
-    zip(st.columns(len(common.STARTERS)), common.STARTERS, strict=True)
-):
-    if column.button(starter, key=f"starter_{i}"):
+for i, starter in enumerate(common.STARTERS[recording]):
+    if st.button(starter, key=f"starter_{i}", width="stretch"):
         clicked = starter
 question = st.chat_input("Ask about this recording", max_chars=MAX_QUESTION) or clicked
 
-for asked, reply in history:
+for asked, reply, was_cached in history:
     with st.chat_message("user"):
         st.markdown(common.plain(asked))
     with st.chat_message("assistant"):
-        show(reply)
+        show(reply, was_cached)
 
 if question:
     with st.chat_message("user"):
         st.markdown(common.plain(question))
     with st.chat_message("assistant"):
-        with st.spinner("Looking through the recording..."):
-            # a new connection per request: SQLite objects stay on one thread
-            with Index(common.scenario_db(recording)) as index:
-                reply = ask(question, common.chain(), Toolbox(index))
-        show(reply)
-    history.append((question, reply))
-    if common.chain().status == "degraded":
+        reply = cache.cached_answer(recording, question)
+        was_cached = reply is not None
+        if reply is None:
+            with st.spinner("Looking through the recording..."):
+                # a new connection per request: SQLite objects stay on one thread
+                with Index(common.recording_db(recording)) as index:
+                    reply = ask(question, common.chain(), Toolbox(index))
+        show(reply, was_cached)
+    history.append((question, reply, was_cached))
+    if not was_cached and common.chain().status == "degraded":
         st.warning("Degraded mode: the language model did not answer.")

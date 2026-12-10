@@ -159,3 +159,15 @@ def test_a_database_from_before_the_alert_columns_is_upgraded(tmp_path):
     with Index(path) as index:
         index.add_alert(alert)
         assert index.query_alerts() == [alert]
+
+
+def test_the_raise_time_of_an_alert_is_stored(index):
+    alert = Alert(alert_id="a9", ts=T, rule_id="LOITER", severity="MED", raised_at=minute(2))
+    index.add_alert(alert)
+    (got,) = index.query_alerts()
+    assert got.raised_at == minute(2)
+
+
+def test_search_with_fts_syntax_does_not_raise(index):
+    assert isinstance(index.search('blue "car* AND -'), list)
+    assert isinstance(index.search("NEAR( OR ) ^"), list)

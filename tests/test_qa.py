@@ -91,3 +91,17 @@ def test_short_and_iso_forms_of_a_returned_time_are_accepted(scenario):
     events = use(("query_events", {"cls": "person"}))
     llm = agent(events, answer("From 00:01 (2026-12-11T00:01:00).", 46))
     assert ask("When did the person come?", llm, box).mode == "agent"
+
+
+def test_template_alert_question_lists_alerts_not_objects(scenario):
+    _, box = scenario("night_intrusion")
+    result = ask("What alerts were raised tonight?", Chain([]), box)
+    assert "NIGHT_PERSON" in result.answer and "LOITER" in result.answer
+    assert "Objects seen" not in result.answer
+    assert result.citations and not result.no_evidence
+
+
+def test_template_alert_question_without_alerts_says_so(scenario):
+    _, box = scenario("normal_day")
+    result = ask("Were any alerts raised?", Chain([]), box)
+    assert result.answer == "No alerts were raised in this recording."

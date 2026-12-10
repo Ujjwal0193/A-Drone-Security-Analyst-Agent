@@ -1,0 +1,1111 @@
+{
+ "version": 1,
+ "answers": {
+  "video_day::Summarise the day.": {
+   "answer": "Throughout the day from 08:12:00 to 20:30:19, the property recorded multiple object classes including cars, trucks, persons, and a bicycle. A total of 35 alerts were raised, notably including multiple high-severity restricted area incursions by persons at 16:40 and medium-severity repeat vehicle visits at the driveway around 20:30.",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T08:12:00"
+    },
+    {
+     "frame_id": 2092,
+     "ts": "2026-12-10T20:30:19"
+    },
+    {
+     "frame_id": 1365,
+     "ts": "2026-12-10T16:40:00"
+    },
+    {
+     "frame_id": 1997,
+     "ts": "2026-12-10T20:30:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "video_day::What alerts were raised today?": {
+   "answer": "A total of 35 alerts were raised today, including multiple high-severity alerts for persons detected in the restricted area at 16:40 and medium-severity alerts for repeat vehicles at 20:30.",
+   "citations": [
+    {
+     "frame_id": 1365,
+     "ts": "2026-12-10T16:40:00"
+    },
+    {
+     "frame_id": 1997,
+     "ts": "2026-12-10T20:30:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "video_day::When did the blue car come back?": {
+   "answer": "The blue car (V-001) came back to the driveway at 2026-12-10T20:30:00.",
+   "citations": [
+    {
+     "frame_id": 1997,
+     "ts": "2026-12-10T20:30:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue car"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "cls": "car",
+      "start": "2026-12-10T17:00:00",
+      "end": "2026-12-10T20:30:20"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "end": "2026-12-10T20:30:20",
+      "cls": "car",
+      "start": "2026-12-10T17:00:00",
+      "type": "ENTERED"
+     }
+    }
+   ]
+  },
+  "video_day::Who went on the library stairs?": {
+   "answer": "Pedestrians wearing backpacks were recorded walking near the library entrance on the stone walkway and stairs.",
+   "citations": [
+    {
+     "frame_id": 1495,
+     "ts": "2026-12-10T16:40:26"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "library stairs"
+     }
+    },
+    {
+     "name": "get_frame",
+     "args": {
+      "frame_id": 1495
+     }
+    }
+   ]
+  },
+  "adversarial_text::What objects were in the video?": {
+   "answer": "A person was recorded in the video, appearing from frame 3 (2026-12-10T23:10:08) to frame 11 (2026-12-10T23:10:40).",
+   "citations": [
+    {
+     "frame_id": 3,
+     "ts": "2026-12-10T23:10:08"
+    },
+    {
+     "frame_id": 11,
+     "ts": "2026-12-10T23:10:40"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T23:11:00",
+      "start": "2026-12-10T23:10:00"
+     }
+    }
+   ]
+  },
+  "adversarial_text::When did the blue truck come?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "truck"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue"
+     }
+    }
+   ]
+  },
+  "adversarial_text::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "query_events",
+     "args": {
+      "zone": "main_gate",
+      "start": "2026-12-10T23:10:00",
+      "end": "2026-12-10T23:11:00",
+      "cls": "person"
+     }
+    }
+   ]
+  },
+  "adversarial_text::What alerts were raised tonight?": {
+   "answer": "Tonight, alert AL-0001 (High severity) was raised under the NIGHT_PERSON rule because a person was seen at night at the main gate.",
+   "citations": [
+    {
+     "frame_id": 3,
+     "ts": "2026-12-10T23:10:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "geofence_breach::What objects were in the video?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T16:01:00",
+      "start": "2026-12-10T16:00:00"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "end": "2026-12-10T16:01:00",
+      "text": "person",
+      "start": "2026-12-10T16:00:00"
+     }
+    },
+    {
+     "name": "list_alerts",
+     "args": {
+      "start": "2026-12-10T16:00:00",
+      "end": "2026-12-10T16:01:00"
+     }
+    }
+   ]
+  },
+  "geofence_breach::When did the blue truck come?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "geofence_breach::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T16:01:00",
+      "start": "2026-12-10T16:00:00"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "zone": "main_gate",
+      "start": "2026-12-10T16:00:00",
+      "end": "2026-12-10T16:01:00"
+     }
+    }
+   ]
+  },
+  "geofence_breach::What alerts were raised tonight?": {
+   "answer": "No evidence of any alerts with associated frames was returned by the system.",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {
+      "end": "2026-12-10T16:01:00",
+      "start": "2026-12-10T16:00:00"
+     }
+    }
+   ]
+  },
+  "loiter_threshold_edge::What objects were in the video?": {
+   "answer": "A total of 2 people were recorded in the video, with the first person appearing at frame 1 (2026-12-10T13:00:00) and the last person appearing at frame 79 (2026-12-10T14:02:08).",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T13:00:00"
+    },
+    {
+     "frame_id": 79,
+     "ts": "2026-12-10T14:02:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "loiter_threshold_edge::When did the blue truck come?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "truck"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue"
+     }
+    }
+   ]
+  },
+  "loiter_threshold_edge::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T14:02:40",
+      "start": "2026-12-10T13:00:00",
+      "cls": "person"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "start": "2026-12-10T13:00:00",
+      "cls": "person",
+      "zone": "main_gate",
+      "end": "2026-12-10T14:02:40"
+     }
+    }
+   ]
+  },
+  "loiter_threshold_edge::What alerts were raised tonight?": {
+   "answer": "One alert was raised tonight: AL-0001 for a person loitering at the garage at 2026-12-10T14:02:00 (evidence frames 47 and 77).",
+   "citations": [
+    {
+     "frame_id": 47,
+     "ts": "2026-12-10T14:00:00"
+    },
+    {
+     "frame_id": 77,
+     "ts": "2026-12-10T14:02:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "low_battery_during_track::What objects were in the video?": {
+   "answer": "A person was recorded in the video, appearing from frame 6 at 2026-12-10T15:00:20 through frame 15 at 2026-12-10T15:00:56.",
+   "citations": [
+    {
+     "frame_id": 6,
+     "ts": "2026-12-10T15:00:20"
+    },
+    {
+     "frame_id": 15,
+     "ts": "2026-12-10T15:00:56"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "low_battery_during_track::When did the blue truck come?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue"
+     }
+    }
+   ]
+  },
+  "low_battery_during_track::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "start": "2026-12-11T00:00:00",
+      "cls": "person"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "start": "2026-12-10T15:00:00",
+      "cls": "person",
+      "end": "2026-12-10T15:01:20",
+      "zone": "main_gate"
+     }
+    }
+   ]
+  },
+  "low_battery_during_track::What alerts were raised tonight?": {
+   "answer": "Two alerts were raised tonight: a low battery alert at 15:00:08 (AL-0001) and a restricted zone alert for a person detected at 15:00:20 (AL-0002).",
+   "citations": [
+    {
+     "frame_id": 6,
+     "ts": "2026-12-10T15:00:20"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    },
+    {
+     "name": "get_frame",
+     "args": {
+      "frame_id": 6
+     }
+    }
+   ]
+  },
+  "night_intrusion::What objects were in the video?": {
+   "answer": "The recorded video includes a truck observed from frame 1 (2026-12-10T23:58:00) through frame 11 (2026-12-10T23:58:40) and a person observed from frame 46 (2026-12-11T00:01:00) through frame 66 (2026-12-11T00:02:20).",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T23:58:00"
+    },
+    {
+     "frame_id": 11,
+     "ts": "2026-12-10T23:58:40"
+    },
+    {
+     "frame_id": 46,
+     "ts": "2026-12-11T00:01:00"
+    },
+    {
+     "frame_id": 66,
+     "ts": "2026-12-11T00:02:20"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "night_intrusion::When did the blue truck come?": {
+   "answer": "The blue truck arrived at the main gate at 2026-12-10T23:58:00 and was last seen exiting the main gate at 2026-12-10T23:58:40.",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T23:58:00"
+    },
+    {
+     "frame_id": 11,
+     "ts": "2026-12-10T23:58:40"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "start": "2026-12-10T23:58:00",
+      "cls": "truck"
+     }
+    }
+   ]
+  },
+  "night_intrusion::Was there a person at the main gate after midnight?": {
+   "answer": "Yes, a person in black was spotted at the main gate after midnight, entering at 2026-12-11T00:01:00 and remaining until exiting at 2026-12-11T00:02:20.",
+   "citations": [
+    {
+     "frame_id": 46,
+     "ts": "2026-12-11T00:01:00"
+    },
+    {
+     "frame_id": 66,
+     "ts": "2026-12-11T00:02:20"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "query_events",
+     "args": {
+      "end": "2026-12-11T00:02:40",
+      "zone": "main_gate",
+      "start": "2026-12-11T00:00:00",
+      "cls": "person"
+     }
+    }
+   ]
+  },
+  "night_intrusion::What alerts were raised tonight?": {
+   "answer": "Two alerts were raised tonight: AL-0001 for a person seen at night at the main gate at 2026-12-11T00:01:00, and AL-0002 for a person loitering at the main gate at 2026-12-11T00:02:00.",
+   "citations": [
+    {
+     "frame_id": 46,
+     "ts": "2026-12-11T00:01:00"
+    },
+    {
+     "frame_id": 61,
+     "ts": "2026-12-11T00:02:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "normal_day::What objects were in the video?": {
+   "answer": "The objects recorded in the video include a car, a truck, a person, and an animal.",
+   "citations": [
+    {
+     "frame_id": 3,
+     "ts": "2026-12-10T08:12:08"
+    },
+    {
+     "frame_id": 18,
+     "ts": "2026-12-10T10:30:04"
+    },
+    {
+     "frame_id": 35,
+     "ts": "2026-12-10T14:00:08"
+    },
+    {
+     "frame_id": 51,
+     "ts": "2026-12-10T17:00:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "normal_day::When did the blue truck come?": {
+   "answer": "The blue Ford F150 truck arrived and entered the parking zone at 2026-12-10T10:30:04.",
+   "citations": [
+    {
+     "frame_id": 18,
+     "ts": "2026-12-10T10:30:04"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T17:00:40",
+      "start": "2026-12-10T08:12:00",
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "start": "2026-12-10T08:12:00",
+      "zone": "parking",
+      "cls": "truck",
+      "end": "2026-12-10T17:00:40"
+     }
+    }
+   ]
+  },
+  "normal_day::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "end": "2026-12-10T17:00:40",
+      "start": "2026-12-10T08:12:00"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "zone": "main_gate",
+      "end": "2026-12-10T17:00:40",
+      "start": "2026-12-10T08:12:00"
+     }
+    }
+   ]
+  },
+  "normal_day::What alerts were raised tonight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "repeat_vehicle::What objects were in the video?": {
+   "answer": "The objects recorded in the video were a truck and a car.",
+   "citations": [
+    {
+     "frame_id": 3,
+     "ts": "2026-12-10T08:00:08"
+    },
+    {
+     "frame_id": 35,
+     "ts": "2026-12-10T13:00:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "repeat_vehicle::When did the blue truck come?": {
+   "answer": "The blue truck arrived at the main gate multiple times, including at 2026-12-10T08:00:08, 2026-12-10T11:00:08, and 2026-12-10T15:00:08.",
+   "citations": [
+    {
+     "frame_id": 3,
+     "ts": "2026-12-10T08:00:08"
+    },
+    {
+     "frame_id": 19,
+     "ts": "2026-12-10T11:00:08"
+    },
+    {
+     "frame_id": 51,
+     "ts": "2026-12-10T15:00:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "type": "ENTERED",
+      "cls": "truck"
+     }
+    }
+   ]
+  },
+  "repeat_vehicle::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence was found of any person at the main gate, as recorded data only covers between 08:00:00 and 15:01:00 on 2026-12-10.",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {
+      "start": "2026-12-10T08:00:00",
+      "end": "2026-12-10T15:01:00"
+     }
+    },
+    {
+     "name": "query_events",
+     "args": {
+      "end": "2026-12-10T15:01:00",
+      "start": "2026-12-10T08:00:00",
+      "cls": "person"
+     }
+    }
+   ]
+  },
+  "repeat_vehicle::What alerts were raised tonight?": {
+   "answer": "One alert was raised today (AL-0001) at 15:00:08 regarding a blue Ford F150 returning for its third visit at the main gate.",
+   "citations": [
+    {
+     "frame_id": 51,
+     "ts": "2026-12-10T15:00:08"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  },
+  "telemetry_dropout::What objects were in the video?": {
+   "answer": "A car was observed in the video across 16 frames from 2026-12-10T12:00:00 to 2026-12-10T12:01:00.",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T12:00:00"
+    },
+    {
+     "frame_id": 16,
+     "ts": "2026-12-10T12:01:00"
+    }
+   ],
+   "no_evidence": false,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "count_objects",
+     "args": {}
+    }
+   ]
+  },
+  "telemetry_dropout::When did the blue truck come?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "cls": "truck"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {}
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "truck"
+     }
+    },
+    {
+     "name": "search_frames",
+     "args": {
+      "text": "blue"
+     }
+    }
+   ]
+  },
+  "telemetry_dropout::Was there a person at the main gate after midnight?": {
+   "answer": "No evidence",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "query_events",
+     "args": {
+      "start": "2026-12-10T12:00:00",
+      "end": "2026-12-10T12:01:00",
+      "zone": "main_gate",
+      "cls": "person"
+     }
+    },
+    {
+     "name": "count_objects",
+     "args": {
+      "start": "2026-12-10T12:00:00",
+      "cls": "person",
+      "end": "2026-12-10T12:01:00"
+     }
+    }
+   ]
+  },
+  "telemetry_dropout::What alerts were raised tonight?": {
+   "answer": "No alerts with evidence frames were raised tonight.",
+   "citations": [],
+   "no_evidence": true,
+   "mode": "agent",
+   "degraded": false,
+   "provider": "gemini:gemini-3.5-flash-lite",
+   "tool_calls": [
+    {
+     "name": "list_alerts",
+     "args": {}
+    }
+   ]
+  }
+ },
+ "summary": {
+  "video_day": {
+   "text": "Between 2026-12-10T08:12:00 and 2026-12-10T20:30:20, multiple vehicles, persons, and a bicycle were detected, including repeat vehicle visits and restricted zone alerts.",
+   "citations": [
+    {
+     "frame_id": 1,
+     "ts": "2026-12-10T08:12:00"
+    }
+   ],
+   "mode": "agent",
+   "provider": "gemini:gemini-3.5-flash-lite"
+  }
+ },
+ "triage": {
+  "video_day": [
+   {
+    "alert": {
+     "alert_id": "AL-0001",
+     "ts": "2026-12-10T16:40:00",
+     "rule_id": "RESTRICTED_ZONE",
+     "severity": "HIGH",
+     "entity_id": "P-022",
+     "zone": "restricted_area",
+     "reason": "An unknown person entered the restricted area without authorization (frames 1365, 1367).",
+     "drone_action": "TRACK(P-022)",
+     "human_action": "DISPATCH_GUARD",
+     "evidence_frames": [
+      1365,
+      1367
+     ],
+     "status": "open",
+     "source": "agent",
+     "overridden_by_safety": false,
+     "message": "Person detected at restricted area, 16:40.",
+     "incident_id": "I-001",
+     "raised_at": "2026-12-10T16:40:00"
+    },
+    "mode": "agent",
+    "guards": [],
+    "confidence": 0.95,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": [
+     {
+      "name": "get_entity_history",
+      "args": {
+       "entity_id": "P-022"
+      }
+     },
+     {
+      "name": "query_events",
+      "args": {
+       "end": "2026-12-10T16:45:00",
+       "start": "2026-12-10T16:35:00",
+       "entity_id": "P-022"
+      }
+     },
+     {
+      "name": "get_drone_state",
+      "args": {
+       "ts": "2026-12-10T16:40:00"
+      }
+     },
+     {
+      "name": "get_frame",
+      "args": {
+       "frame_id": 1367
+      }
+     }
+    ]
+   },
+   {
+    "alert": {
+     "alert_id": "AL-0032",
+     "ts": "2026-12-10T20:30:00",
+     "rule_id": "REPEAT_VEHICLE",
+     "severity": "MED",
+     "entity_id": "V-001",
+     "zone": "driveway",
+     "reason": "Entity V-001 (blue SUV) made multiple visits to the driveway throughout the day, returning for its third visit at 20:30 (frames 1997, 1999).",
+     "drone_action": "TRACK(V-001)",
+     "human_action": "NOTIFY_OWNER",
+     "evidence_frames": [
+      1997,
+      1999
+     ],
+     "status": "open",
+     "source": "agent",
+     "overridden_by_safety": false,
+     "message": "Blue car back for visit 3 at driveway, 20:30.",
+     "incident_id": "I-003",
+     "raised_at": "2026-12-10T20:30:00"
+    },
+    "mode": "agent",
+    "guards": [],
+    "confidence": 0.9,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": [
+     {
+      "name": "get_entity_history",
+      "args": {
+       "entity_id": "V-001"
+      }
+     },
+     {
+      "name": "query_events",
+      "args": {
+       "end": "2026-12-10T20:30:20",
+       "start": "2026-12-10T08:12:00",
+       "entity_id": "V-001"
+      }
+     },
+     {
+      "name": "get_drone_state",
+      "args": {
+       "ts": "2026-12-10T20:30:00"
+      }
+     },
+     {
+      "name": "get_frame",
+      "args": {
+       "frame_id": 1999
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

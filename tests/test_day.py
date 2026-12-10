@@ -4,6 +4,7 @@ from datetime import date, datetime, time
 
 from core.index import Index
 from core.manifest import DayManifest, Segment, scene_name
+from core.manifest import schedule_problems as manifest_problems
 from core.zones import ClipZones
 from perception import day as day_builder
 from perception.tracks import Det, build_tracks
@@ -143,3 +144,55 @@ def test_parked_vehicles_are_logged_as_parked_not_as_arrivals():
     )
     assert "parked" not in second.attributes
     assert second.attributes["log"] == "Blue car spotted at driveway, 17:20."
+
+
+def _day(*segments, **kw):
+    return DayManifest(
+        property_tz="Asia/Kolkata", date=date(2026, 12, 10), segments=list(segments), **kw
+    )
+
+
+def _data(day, zones=DRIVE, cls="car", entity="V-001"):
+    dets = [Det(t / 5, 1, cls, 0.9, (50 + 30 * t, 450, 250 + 30 * t, 560), 40.0) for t in range(20)]
+    return [
+        day_builder.SegmentData(
+            segment=s,
+            frame_size=SIZE,
+            samples=[t / 5 for t in range(20)],
+            tracks=build_tracks(dets, SIZE),
+            zones=zones,
+            vehicles={1: day_builder.Seen(entity, "blue", False)} if cls != "person" else {},
+        )
+        for s in day.segments
+    ]
+
+
+def test_a_third_disclosed_replay_raises_the_repeat_vehicle_alert():
+    day = _day(
+        segment("s1", time(8, 12)),
+        segment("s9", time(17, 20), replay_of="s1"),
+        segment("s12", time(20, 30), replay_of="s1"),
+    )
+    result = day_builder.simulate(day, _data(day))
+    (alert,) = [a for a in result.engine.alerts if a.rule_id == "REPEAT_VEHICLE"]
+    assert result.engine.entities["V-001"].visits == 3
+    assert alert.entity_id == "V-001" and "visit 3" in alert.message
+
+
+def test_a_scripted_battery_drop_raises_low_battery_and_overrides_later_alerts():
+    restricted = ClipZones({"restricted_area": [(0, 400), (1000, 400), (1000, 700), (0, 700)]})
+    day = _day(
+        segment("s8", time(16, 40)),
+        battery_drops=[{"at": time(16, 40, 1), "level": 18}],
+    )
+    result = day_builder.simulate(day, _data(day, zones=restricted, cls="person"))
+    rules = {a.rule_id for a in result.engine.alerts}
+    assert "LOW_BATTERY" in rules
+    (intrusion,) = [a for a in result.engine.alerts if a.rule_id == "RESTRICTED_ZONE"]
+    assert intrusion.overridden_by_safety and intrusion.drone_action == "RETURN_TO_DOCK"
+    assert min(p.battery for p in result.telemetry) <= 20
+
+
+def test_the_battery_drop_must_fall_inside_a_flight():
+    day = _day(segment("s8", time(16, 40)), battery_drops=[{"at": time(3, 0), "level": 18}])
+    assert any("battery drop" in p for p in manifest_problems(day))

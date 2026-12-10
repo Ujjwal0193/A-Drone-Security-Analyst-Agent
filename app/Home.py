@@ -12,8 +12,12 @@ import streamlit as st  # noqa: E402
 st.set_page_config(page_title="Drone Security Analyst", layout="wide")
 st.navigation(
     [
-        st.Page("views/about.py", title="Home / About", default=True),
-        st.Page("views/scenarios.py", title="Scenario runner"),
-        st.Page("views/ask.py", title="Ask the agent"),
+        st.Page("views/start.py", title="Start here", icon=":material/waving_hand:", default=True),
+        st.Page("views/monitor.py", title="Live monitor", icon=":material/sensors:"),
+        st.Page("views/timeline.py", title="Timeline and search", icon=":material/search:"),
+        st.Page("views/ask.py", title="Ask the agent", icon=":material/chat:"),
+        st.Page("views/scenarios.py", title="Scenario runner", icon=":material/science:"),
+        st.Page("views/rules.py", title="Rules", icon=":material/rule:"),
+        st.Page("views/about.py", title="About and evaluation", icon=":material/info:"),
     ]
 ).run()

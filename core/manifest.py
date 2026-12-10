@@ -47,6 +47,15 @@ class ReidCheck(BaseModel):
     b: Sighting
 
 
+class BatteryDrop(BaseModel):
+    """A scripted battery fault (simulated telemetry): the level is set at this property time."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    at: time
+    level: float
+
+
 class DayManifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -56,6 +65,7 @@ class DayManifest(BaseModel):
     reid_negative_checks: list[str] = []
     reid_checks: list[ReidCheck] = []
     known_gaps: list[str] = []
+    battery_drops: list[BatteryDrop] = []
 
 
 def load_manifest(path: Path) -> DayManifest:
@@ -86,12 +96,31 @@ def _zone_problems(path: Path, width: int, height: int) -> list[str]:
     return found
 
 
+def schedule_problems(day: DayManifest) -> list[str]:
+    """Checks on the day itself that need no files."""
+    found = []
+    for drop in day.battery_drops:
+        at = datetime.combine(day.date, drop.at)
+        inside = any(
+            datetime.combine(day.date, s.property_start)
+            <= at
+            <= datetime.combine(day.date, s.property_start)
+            + timedelta(seconds=s.clip_end_s - s.clip_start_s)
+            for s in day.segments
+        )
+        if not inside:
+            found.append(f"battery drop at {drop.at} is not inside any segment")
+        if not 0 <= drop.level <= 100:
+            found.append(f"battery drop at {drop.at}: level {drop.level} is not 0-100")
+    return found
+
+
 def problems(data_dir: Path, clips: dict[str, tuple[float, int, int]]) -> list[str]:
     """Everything wrong with the day. `clips` maps a clip path to (duration_s, width, height)."""
     day = load_manifest(data_dir / "day_manifest.yaml")
     sources = (data_dir / "SOURCES.md").read_text().splitlines()
     known = load_property_map()["zones"]
-    found, seen, windows, zone_files = [], set(), [], {}
+    found, seen, windows, zone_files = schedule_problems(day), set(), [], {}
     for s in day.segments:
         if s.id in seen:
             found.append(f"{s.id}: duplicate id")

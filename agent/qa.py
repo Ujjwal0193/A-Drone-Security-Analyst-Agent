@@ -1,5 +1,6 @@
 """Questions about the recording, answered with cited frames (plan §5.11, §7.3)."""
 
+from collections import Counter
 from typing import Literal
 
 from pydantic import BaseModel
@@ -82,6 +83,8 @@ def template_answer(question: str, toolbox: Toolbox, degraded: bool = False) -> 
         )
 
     nothing = "No evidence in the recording for that."
+    if "alert" in " ".join(terms):
+        return _alerts_answer(toolbox, done)
     if keywords:
         result = toolbox.search_frames(" ".join(keywords), k=25)
         if not result["rows"]:
@@ -104,3 +107,27 @@ def template_answer(question: str, toolbox: Toolbox, degraded: bool = False) -> 
     ]
     ids = [Citation(frame_id=info["first"]["frame_id"]) for info in seen.values()]
     return done(f"Objects seen: {', '.join(parts)}.", cited(ids, toolbox.seen_frames))
+
+
+def _alerts_answer(toolbox: Toolbox, done) -> Answer:
+    """Template answer to "what alerts were raised?": counts by rule, first and last."""
+    rows = toolbox.list_alerts()["rows"]
+    alerts = toolbox.index.query_alerts()
+    if not alerts:
+        return done("No alerts were raised in this recording.", [])
+    counts = Counter((a.rule_id, a.severity) for a in alerts)
+    parts = [f"{n} {rule} ({severity})" for (rule, severity), n in counts.most_common()]
+    text = f"{len(alerts)} alerts: {', '.join(parts)}."
+    with_frames = [r for r in rows if r["evidence_frames"]]
+    ids = []
+    if with_frames:
+        first, last = with_frames[0], with_frames[-1]
+        text += (
+            f" First at {first['ts'][11:16]} (frame {first['evidence_frames'][0]}), "
+            f"last at {last['ts'][11:16]} (frame {last['evidence_frames'][-1]})."
+        )
+        ids = [
+            Citation(frame_id=first["evidence_frames"][0], ts=first["ts"]),
+            Citation(frame_id=last["evidence_frames"][-1], ts=last["ts"]),
+        ]
+    return done(text, cited(ids, toolbox.seen_frames))

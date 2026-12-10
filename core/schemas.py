@@ -133,6 +133,8 @@ class Alert(BaseModel):
     overridden_by_safety: bool = False
     message: str = ""  # the one-line alert, e.g. "Person loitering at main gate, 00:01."
     incident_id: str | None = None
+    # when the system raised it; ts is when the subject was first seen (can be earlier)
+    raised_at: Timestamp | None = None
 
 
 class ExpectedAlert(BaseModel):

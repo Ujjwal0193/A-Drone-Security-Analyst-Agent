@@ -19,7 +19,7 @@ from core.sync import match_telemetry
 from core.zones import ClipZones, bottom_centre, resolve_zone, zone_at
 from perception import timeline
 from perception.tracks import Track
-from sim.telemetry_gen import generate_telemetry
+from sim.telemetry_gen import BatteryDrop, generate_telemetry
 
 HEARTBEAT_S = 5.0
 ARRIVAL_SPACING_S = 3.0
@@ -77,7 +77,8 @@ class DayResult:
 
 def simulate(day: DayManifest, segments: list[SegmentData]) -> DayResult:
     engine = Engine(load_rules(), config=VIDEO)
-    telemetry = generate_telemetry(timeline.flight_windows(day))
+    drops = [BatteryDrop(datetime.combine(day.date, d.at), d.level) for d in day.battery_drops]
+    telemetry = generate_telemetry(timeline.flight_windows(day), battery_drops=drops)
     frames: dict[int, Frame] = {}
     sampled: set[int] = set()
     own_ids = {"P": 0, "A": 0}

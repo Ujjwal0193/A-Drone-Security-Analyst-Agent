@@ -59,6 +59,7 @@ segments:
     property_start: "16:40:00"
     camera_zone: building_entrance
     label: "Late afternoon: people at the building entrance"
+    note: "the library stairs (left) are marked as a restricted area: people on them raise alerts"
   - id: s9
     clip: clips_raw/pixabay-28092.mp4
     clip_start_s: 0
@@ -84,6 +85,18 @@ segments:
     scene: shopfront
     label: "Evening, rain: shop entrance camera, continued"
     note: "continues s10 on the same camera: the same parked car is not a return visit"
+  - id: s12
+    clip: clips_raw/pixabay-28092.mp4
+    clip_start_s: 0
+    clip_end_s: 20.5
+    property_start: "20:30:00"
+    camera_zone: driveway
+    label: "Replayed footage of s1: simulated third visit"
+    replay_of: s1
+# Simulated telemetry faults (the telemetry is synthetic): the battery is set to `level` at `at`.
+battery_drops:
+  - at: "16:40:30"
+    level: 18
 reid_negative_checks:
   - >-
     The blue SUV on the driveway (s1, about 5 s in) and the navy blue sedan on the driveway
@@ -95,6 +108,10 @@ reid_checks:
     same: true
     a: {segment: s1, at_s: 5, point: [405, 540]}
     b: {segment: s9, at_s: 5, point: [405, 540]}
+  - name: the blue SUV of s1 is recognised again in the second replay
+    same: true
+    a: {segment: s1, at_s: 5, point: [405, 540]}
+    b: {segment: s12, at_s: 5, point: [405, 540]}
   - name: the blue SUV (s1) and the navy sedan (s6) stay different vehicles
     same: false
     a: {segment: s1, at_s: 5, point: [405, 540]}
@@ -102,6 +119,6 @@ reid_checks:
 known_gaps:
   - "No night footage: night alerts are shown on the text scenarios only."
   - "Nobody stays in place for 60 s: LOITER is shown on the text scenarios only."
-  - "No door is visible in s8: its zone is the steps and walkway in front of the building."
+  - "No door is visible in s8: its zone is the steps and walkway in front of the building; the stairs are marked restricted."
   - "s10 and s11 carry the camera's own 2012 date stamp: the property clock is simulated."
   - "No main gate on video: UNATTENDED_VEHICLE (gate only) cannot fire on the video day."

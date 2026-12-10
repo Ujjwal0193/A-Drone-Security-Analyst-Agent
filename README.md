@@ -2,10 +2,16 @@
 
 Live app: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app
 
-A docked drone patrols a property. The agent reads frame descriptions and telemetry, logs
-events, raises alerts with a recommended drone action, and answers questions about the
-recording with the frames that back each answer. The recordings in this build are scripted
-text scenarios, not real footage.
+A docked drone patrols a property. The agent watches what its camera sees, logs every object
+with a time and a place, raises alerts with a recommended drone action and human action, and
+answers questions about the day with the frames that back each answer.
+
+The app has seven pages: **Start here**, **Live monitor** (the simulated patrol day replayed with
+its clips, alerts and telemetry), **Timeline and search**, **Ask the agent**, **Scenario runner**
+(built-in text scenarios, or paste your own), **Rules** and **About and evaluation**.
+
+The video day is a composite: 11 segments from 9 stock and screen-recorded clips on one simulated
+clock, with synthetic telemetry. Segments s9 and s12 replay s1 to show return visits (disclosed).
 
 ## Run it
 
@@ -23,4 +29,12 @@ with template answers.
 
 ```bash
 uv export --no-dev --no-hashes --no-emit-project --no-annotate -o app/requirements.txt
+```
+
+## Offline steps (laptop)
+
+```bash
+uv run --group perception python -m perception.run_offline   # video day -> data/property.db
+uv run python scripts/precompute.py                         # cached answers -> data/precomputed/
+uv run --with playwright python scripts/screenshots.py      # report/screenshots/
 ```

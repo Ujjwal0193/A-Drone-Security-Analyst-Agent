@@ -16,7 +16,7 @@ CONTRACT_FIELDS = {
     "exclude_whitelisted severity default_drone_action default_human_action enabled "
     "category params",
     s.Alert: "alert_id ts rule_id severity entity_id zone reason drone_action human_action "
-    "evidence_frames status source overridden_by_safety message incident_id",
+    "evidence_frames status source overridden_by_safety message incident_id raised_at",
 }
 
 

@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS rules(rule_id TEXT PRIMARY KEY, name TEXT, source TEX
 CREATE TABLE IF NOT EXISTS alerts(alert_id TEXT PRIMARY KEY, ts TEXT, rule_id TEXT,
     severity TEXT, entity_id TEXT, zone TEXT, reason TEXT, drone_action TEXT, human_action TEXT,
     evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT, message TEXT,
-    incident_id TEXT);
+    incident_id TEXT, raised_at TEXT);
 CREATE TABLE IF NOT EXISTS telemetry(ts TEXT PRIMARY KEY, packet TEXT);
 CREATE TABLE IF NOT EXISTS segments(segment_id TEXT PRIMARY KEY, start TEXT, "end" TEXT,
     camera_zone TEXT, label TEXT, replay_of TEXT, note TEXT, clip TEXT);
@@ -120,7 +120,7 @@ class Index:
     def _upgrade(self) -> None:
         """Add columns that older databases do not have."""
         added = {
-            "alerts": (("message", "TEXT"), ("incident_id", "TEXT")),
+            "alerts": (("message", "TEXT"), ("incident_id", "TEXT"), ("raised_at", "TEXT")),
             "frames": (("caption_ref", "INT"),),
         }
         for table, columns in added.items():
@@ -189,6 +189,7 @@ class Index:
     def add_alert(self, alert: Alert) -> None:
         row = alert.model_dump(exclude={"evidence_frames"})
         row["ts"] = _iso(alert.ts)
+        row["raised_at"] = _iso(alert.raised_at) if alert.raised_at else None
         row["evidence"] = json.dumps(alert.evidence_frames)
         self._insert("alerts", row, replace=True)
 

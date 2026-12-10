@@ -204,6 +204,12 @@ def s5() -> None:
         require(not at.exception, f"{page}: {[e.value for e in at.exception]}")
         print(f"  ok page {page}")
 
+    _requirements_ok()
+    _public_url_ok()
+    _origin_main_ok(("app/Home.py", "app/requirements.txt"))
+
+
+def _requirements_ok() -> None:
     requirements = (ROOT / "app" / "requirements.txt").read_text().lower()
     require("streamlit==" in requirements, "requirements.txt does not pin streamlit")
     require(
@@ -212,6 +218,8 @@ def s5() -> None:
     )
     print("  ok app/requirements.txt: no torch or ultralytics")
 
+
+def _public_url_ok() -> str:
     found = APP_URL.search((ROOT / "README.md").read_text())
     require(found is not None, "README.md has no 'Live app: https://<name>.streamlit.app' line")
     url = found.group(1)
@@ -243,7 +251,10 @@ def s5() -> None:
         f"{url} is not publicly reachable (curl {got.returncode}, got {got.stdout!r})",
     )
     print(f"  ok {url} -> 200")
+    return url
 
+
+def _origin_main_ok(needed: tuple[str, ...]) -> None:
     # the host deploys origin/main, so that is the file list that matters
     git = ["git", "-C", str(ROOT)]
     subprocess.run([*git, "fetch", "-q", "origin", "main"], check=True)
@@ -262,9 +273,53 @@ def s5() -> None:
         or "clips_raw" in f
     ]
     require(not bad, f"confidential or raw files on origin/main: {bad}")
-    for needed in ("app/Home.py", "app/requirements.txt"):
-        require(needed in files, f"{needed} is not on origin/main: commit and push")
+    for path in needed:
+        require(path in files, f"{path} is not on origin/main: commit and push")
     print(f"  ok origin/main: {len(files) - 1} files, no PDF, .env, secrets or raw clips")
+
+
+S7_PAGES = tuple(
+    f"views/{name}.py"
+    for name in ("start", "monitor", "timeline", "ask", "scenarios", "rules", "about")
+)
+KEY_NAMES = ("GEMINI_API_KEY", "GROQ_API_KEY", "MISTRAL_API_KEY")
+
+
+def s7() -> None:
+    import json
+
+    from streamlit.testing.v1 import AppTest
+
+    from app import cache, common
+
+    # no page makes an LLM call on load: fake keys only build the chain, empty ones degrade it
+    for label, value in (("without keys", ""), ("with keys", "x-not-a-real-key")):
+        for key in KEY_NAMES:
+            os.environ[key] = value
+        for page in ("Home.py", *S7_PAGES):
+            at = AppTest.from_file(str(ROOT / "app" / page), default_timeout=60).run()
+            require(not at.exception, f"{page} {label}: {[e.value for e in at.exception]}")
+        print(f"  ok {len(S7_PAGES)} pages and Home run {label}")
+    for key in KEY_NAMES:
+        os.environ[key] = ""
+
+    data = json.loads(cache.CACHE.read_text())
+    starters = [(r, q) for r, questions in common.STARTERS.items() for q in questions]
+    missing = [f"{r}: {q}" for r, q in starters if cache.key(r, q) not in data["answers"]]
+    require(not missing, f"starter questions without a cached answer: {missing}")
+    by_agent = sum(data["answers"][cache.key(r, q)]["mode"] == "agent" for r, q in starters)
+    require(common.VIDEO_DAY in data["summary"], "no cached summary of the video day")
+    print(
+        f"  ok cache covers all {len(starters)} starter questions "
+        f"({by_agent} answered by the agent, {len(starters) - by_agent} by templates)"
+    )
+
+    _requirements_ok()
+    _public_url_ok()
+    _origin_main_ok(
+        ("app/Home.py", "app/requirements.txt", "data/precomputed/answers.json")
+        + tuple(f"app/{page}" for page in S7_PAGES)
+    )
 
 
 def s3() -> None:
@@ -424,7 +479,7 @@ def s6() -> None:
     )
 
 
-CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6}
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7}
 
 
 def main() -> int:
