@@ -17,3 +17,6 @@ __pycache__/
 data/clips_raw/
 perception/cache/
 *.pt
+
+# Local scratch databases
+data/dev/

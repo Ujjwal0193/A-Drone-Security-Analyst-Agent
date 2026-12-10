@@ -1,0 +1,10 @@
+{
+  "alerts": [
+    {
+      "rule_id": "NIGHT_PERSON",
+      "severity": "HIGH",
+      "ts": "2026-12-10T23:10:08",
+      "drone_action": "HOLD_OVER"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "alerts": [
+    {
+      "rule_id": "NIGHT_PERSON",
+      "severity": "HIGH",
+      "ts": "2026-12-11T00:01:00",
+      "drone_action": "HOLD_OVER"
+    },
+    {
+      "rule_id": "LOITER",
+      "severity": "HIGH",
+      "ts": "2026-12-11T00:02:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ]
+}
