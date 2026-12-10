@@ -17,3 +17,5 @@
 - Scenarios are hand-written as time spans and expanded by a builder; expected alerts are written before the rules engine exists, so S2 is tested against answers it did not shape.
 - Limitation: the rule parser handles simple English. Colour and attribute binding in long multi-object sentences can be wrong.
 - Schema note: DB columns follow plan §4.3 (`thumb`, `attrs`, `evidence`); the pydantic models keep §4.2 names. `core/index.py` maps between them. Added `telemetry_ref`, `crop_path`, `events.track_id`.
+- Numbers: 118 tests, 8 scenarios, S1 check passes with no network and one runtime library (pydantic).
+- AI process: one prompt ran the session because the plan, check and file list were written first (S0). Caveat: the same agent wrote tests and code, so the first outside test of the expected alerts is the S2 rules engine.

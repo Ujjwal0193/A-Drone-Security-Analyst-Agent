@@ -29,3 +29,10 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 > Make workdone.md … create a skill to update it … a markdown file listing each session's task, what and why, quality bars, tools + permission, the check (pass/fail), where finished things go, the goal in one sentence; model and effort per scenario; tell me to commit and update workdone at the end.
 - **Out:** `SESSIONS.md`, `CLAUDE.md`, the `/update-workdone` skill, `workdone.md`.
 - **Why I did this:** separate sessions on Claude Pro keep token use low and stop the agent from drifting off the goal.
+
+## S1: Foundation (2026-12-10, 15:35–15:45 IST) · Claude Code · Sonnet 5.5
+
+**5. One-line session start**
+> start session 1
+- **Out:** the whole S1 build with tests first (schemas, parser, telemetry, index, 8 scenarios, check script); `S1 PASS`, 118 tests.
+- **What I changed:** nothing during the build; I then asked Claude to commit.
