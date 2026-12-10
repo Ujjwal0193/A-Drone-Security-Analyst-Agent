@@ -110,3 +110,19 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 > No let them push to git. /update-workdone and then commit and push
 - **Out:** thumbnails and annotated clips committed; agent committed and pushed on the user's explicit request.
 
+## S7: Full dashboard + caches + redeploy (2026-12-11 00:24 – 01:48 IST) · Claude Code · Opus 5.5 high
+
+**Prompt**
+> start session 7
+- **Out:** a layout pass found that the video day raised 0 alerts, so the "live alert feed" would be empty; asked whether the owner's recordings may be shown (user: show all).
+
+> In #1 in s8 mark the stairs area as restricted … go ahead with #2,3 and for #4 find the night video.
+- **Out:** stairs polygon drawn on a gridded frame, third replay s12, scripted battery drop; rebuild gave 35 alerts. Web fetching of stock sites was blocked, so night-clip candidates were handed to the user.
+- **Caught:** alerts overridden "before" the battery drop. Claude traced it to live alerts being overridden when the drop starts, and added `raised_at` so the replay shows each change when it happened.
+
+> I think we should build this dashboard with opus 5.5 medium? / go
+- **Out:** design doc and 7-task plan, built test-first; a fresh Opus reviewer found 4 important bugs (crash past the end of the day, clock skipping short segments at 20x, unbounded pasted telemetry, stale cache crash), each fixed with a failing test first.
+
+> [screenshot: AttributeError on /monitor after the push]
+- **Out:** diagnosed stale modules on Streamlit Cloud (code outside `app/` is not reloaded on push); user rebooted the app and the monitor worked.
+

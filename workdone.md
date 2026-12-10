@@ -1,34 +1,32 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S6 Offline perception + vehicle re-ID ✅ (2026-12-11, 00:07 IST) · **Next session:** S7 Full dashboard + caches + redeploy → type `Start session S7.` (`/model opus`, `/effort high`)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). S7 is slotted Fri 11:30–13:30; the day is about 9 h ahead of the schedule.
+- **Last session:** S7 Full dashboard + caches + redeploy ✅ (2026-12-11, 01:48 IST) · **Next session:** S7 (cont.) bug fixes listed by the user, then S8 → type `Start session S7 (cont.)` (Opus 5.5 · medium is fine), then `Start session S8.`
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). S8 is slotted Fri 13:30; still well ahead.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 
-- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (S7 build, rebooted and working) · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - YouTube recordings: licence recorded in `data/SOURCES.md` (recorded by the user, who holds the licence; user's statement, 2026-12-11).
+  - The user has a list of bugs from the walkthrough: start S7 (cont.) with it.
+  - **After any push touching `core/`, `agent/` or `sim/`, reboot the app** (Manage app → ⋮ → Reboot): Cloud keeps old modules (S7 monitor broke until rebooted).
+  - Night clip (#4) still to come from the user (stock or own recording) → `data/clips_raw/` + source URL; then one manifest entry and a rebuild for NIGHT_PERSON/LOITER on video.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
-  - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
-- **For S7:**
-  - Video day is built: `data/property.db` (816 frames, 1,242 events, 0 alerts, `segments` table with labels and the s9 replay note), `data/thumbs/<seg>/<frame>.jpg`, `data/clips_annotated/<seg>.mp4` (H.264). All are in git (user, 2026-12-11).
-  - The app URL is public. User (2026-12-10): the footage is not to go public. Thumbnails and clips from s3, s5, s7, s10 and s11 are in the repo, but ask the user before the app, report or video SHOWS any of them.
-  - Rebuild: `uv run --group perception python -m perception.run_offline` (`--no-llm` uses the cache only). The cache `perception/cache/` is gitignored and local only.
-  - The video day raises 0 alerts (no night, loiter or restricted footage): the alerts demo stays on the text scenarios.
-  - Uncaptioned frames point to a caption via `frames.caption_ref` (the tools resolve it). Parked cars get "parked at" logs, not arrivals.
-  - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
-  - Fix in S7: without a model, the alerts question lists objects instead of alerts; a starter button label is cut off.
-  - Pushing to `main` redeploys; keep torch/ultralytics in the `perception` group only (`app/requirements.txt` unchanged).
+- **For S8:**
+  - Demo rule for the video ("set your own alert"): e.g. "alert me when a bicycle is at the building entrance" (s8 has bicycles).
+  - Rules page is read-only (`app/views/rules.py`); the plain-English box goes there.
+  - Cached answers: `data/precomputed/answers.json` (rebuild: `uv run python scripts/precompute.py`, ~8 min, uses `.env`). App tests isolate both caches.
+  - Screenshots: `report/screenshots/` (9 PNGs). Rerun needs Chromium libs without sudo: `apt-get download libnspr4 libnss3 libasound2t64`, `dpkg -x` into a folder, `LD_LIBRARY_PATH=<folder> uv run --with playwright python scripts/screenshots.py`.
 - **Key decisions:**
-  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss → template; local YOLO; Streamlit Community Cloud — plan §3
-  - Simulated patrol day: 10 segments from 9 clips; no night or loiter footage — plan §2.2, `data/day_manifest.yaml`
-  - Rules for every event; LLM only on triggers and questions; code guards and the safety override have the last word — plan §5.11
-  - Vehicle re-ID only, τ = 0.995 (above every known-different pair); parked cars matched by place — plan §5.7, report/notes.md S6
-  - Aerial segments use YOLO11s-OBB (COCO YOLO finds nothing top-down) — report/notes.md S6
-  - Python 3.12 through uv; no system ffmpeg (imageio-ffmpeg) — SESSIONS.md S1, S6
+  - Free APIs only: Gemini 3.5 → Groq → template; local YOLO; Streamlit Community Cloud — plan §3
+  - Video day: 11 segments, composite property, simulated clock, s9/s12 disclosed replays of s1, synthetic telemetry with a scripted battery drop at 16:40:30 — `data/day_manifest.yaml`
+  - All footage shown publicly, including the owner's 5 recordings (user, 2026-12-11)
+  - s8 library stairs = restricted area (30 alerts, 1 incident); alerts carry `raised_at` (plan §4.2)
+  - Rules for every event; LLM only on triggers and questions; code guards and the safety override win — plan §5.11
+  - Vehicle re-ID only, τ = 0.995; parked cars matched by place — report/notes.md S6
+  - Cuts so far: no property map, no semantic search, 15 generated scenarios, ~6-page report
 
 ## Session log
 
@@ -174,3 +172,19 @@
 - **Deviations from plan:** τ far above the plan's "high" guess; s4 needs an aerial detector; captions 6 frames/request, attributes 16 crops/request.
 - **Problems / open issues:** the positive re-ID check is a replay of identical pixels (disclosed); CLIP cannot tell individual cars apart; 0 alerts on the video day; Gemini 503/429 on the first run (cache made reruns free).
 - **Next:** S7: read SESSIONS.md S7, show the video day in the app, and ask the user before displaying YouTube-segment frames.
+
+### S7: Full dashboard + caches + redeploy (2026-12-11, 00:24–01:48 IST)
+- **Model used:** Opus 5.5 · high (layout, demo story, build; user kept Opus instead of Sonnet)
+- **Goal:** A deployed dashboard where an evaluator can watch the day unfold, search it, question the agent and test it with their own input.
+- **Done:**
+  - Video-day alerts: `data/zones/pixabay-256696.json` (s8 stairs = `restricted_area`), `data/day_manifest.yaml` (s12 = third replay of s1 at 20:30; `battery_drops` 16:40:30 → 18 %), `core/manifest.py` (`BatteryDrop`, `schedule_problems`), `perception/day.py`; rebuilt `property.db`: 35 alerts (30 RESTRICTED_ZONE, 16 overridden; 4 REPEAT_VEHICLE; 1 LOW_BATTERY).
+  - `Alert.raised_at` (when the system raised it): `core/schemas.py`, `core/rules.py`, `core/index.py` (column + upgrade), plan §4.2 contract.
+  - App, 7 pages: `app/Home.py`, `views/start.py`, `monitor.py` (clip, play/pause clock, incident-grouped feed, override badge from when it applied, telemetry strip), `timeline.py` (filters, FTS search, frame details, events, returning vehicles), `ask.py` (video day first, stacked starters, cached answers), `scenarios.py` (paste your own), `rules.py`, `about.py`; helpers `app/replay.py`, `app/cache.py`, `sim/pasted.py`.
+  - `scripts/precompute.py` → `data/precomputed/answers.json` (36/36 starters, summary and 2 incident triages, all by Gemini); `agent/qa.py` template answers alerts questions from `list_alerts` (S6 fix).
+  - `scripts/check.py s7`, `scripts/screenshots.py`, `report/screenshots/` (9 PNGs), README pages and offline steps; design + plan in `docs/superpowers/`.
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s7` → PASS (464 passed; S7 PASS, origin/main 1029 files, URL 200)
+- **Decisions:** stairs restricted rather than a new clip (user); feed groups alerts by incident; precompute triages one alert per incident on a temp DB copy (triage writes to the DB; free quota); pasted scenarios capped at 200 lines / 2 h with one midnight roll; Material icons (headless Chromium has no emoji font).
+- **Deviations from plan:** built on Opus 5.5 (user's choice, not Sonnet); Rules page added read-only ahead of S8; agent ran precompute with the local `.env`; screenshots via Playwright with locally unpacked libs (no sudo).
+- **Problems / open issues:** user has bugs to list (S7 cont.); night clip pending; cached "When did the blue car come back?" names only 20:30, not 17:20; deferred minors: override badge assumes the blocking condition is still active, re-clicking a selected segment chip does nothing, paste box has no browser-side size cap. Human incognito check: monitor verified after a reboot; other pages pending the user's bug list.
+- **Next:** `Start session S7 (cont.)` with the user's bug list; fix test-first, push, reboot the app; then S8.
+
