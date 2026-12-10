@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -297,7 +298,133 @@ def s3() -> None:
         print(f"  known gap: {gap}")
 
 
-CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5}
+def s6() -> None:
+    import json
+
+    from core import manifest
+    from perception import timeline, video
+
+    data = ROOT / "data"
+    day = manifest.load_manifest(data / "day_manifest.yaml")
+    require((data / "property.db").is_file(), "data/property.db is missing: run perception")
+    segments = {s.id: s for s in day.segments}
+    windows = {
+        s.id: (
+            timeline.property_ts(day.date, s, s.clip_start_s),
+            timeline.segment_end(day.date, s),
+        )
+        for s in day.segments
+    }
+
+    def inside(ts: str, segment_id: str) -> bool:
+        start, end = windows[segment_id]
+        # stored times are whole seconds
+        return start.replace(microsecond=0) <= datetime.fromisoformat(ts) <= end
+
+    with Index(data / "property.db") as index:
+        db = index.db
+        frames = {f["frame_id"]: f for f in index.query_frames()}
+        require(bool(frames), "no frames in the database")
+        captioned = {
+            i
+            for i, f in frames.items()
+            if f["caption"]
+            or (
+                (ref := frames.get(f["caption_ref"]))
+                and ref["caption"]
+                and ref["segment_id"] == f["segment_id"]
+            )
+        }
+        share = len(captioned) / len(frames)
+        require(share >= 0.9, f"only {share:.0%} of indexed frames have a caption or a link")
+        print(f"  ok {len(frames)} indexed frames, {share:.0%} captioned or heartbeat-linked")
+
+        outside = [i for i, f in frames.items() if not inside(f["ts"], f["segment_id"])]
+        require(not outside, f"frames outside their manifest window: {outside[:5]}")
+        for table, column in (
+            ("events", "ts"),
+            ("alerts", "ts"),
+            ("entities", "first_seen"),
+            ("entities", "last_seen"),
+        ):
+            bad = [
+                row[0]
+                for row in db.execute(f"SELECT {column} FROM {table}")
+                if not any(inside(row[0], s) for s in windows)
+            ]
+            require(not bad, f"{table}.{column} outside every window: {bad[:5]}")
+        print("  ok every frame, event and entity time is inside a manifest window")
+
+        missing = [i for i, f in frames.items() if not (data / (f["thumb"] or "-")).is_file()]
+        require(not missing, f"{len(missing)} indexed frames have no thumbnail")
+        print(f"  ok {len(frames)} thumbnails")
+
+        stored = {s["segment_id"]: s for s in index.segments()}
+        require(set(stored) == set(segments), "the segments table does not match the manifest")
+        for s in day.segments:
+            require(stored[s.id]["replay_of"] == s.replay_of, f"{s.id}: replay not disclosed")
+            path = data / stored[s.id]["clip"]
+            require(path.is_file(), f"{s.id}: no annotated clip")
+            codec = video.codec(path)
+            require(codec in ("avc1", "h264"), f"{s.id}: annotated clip is {codec}, not H.264")
+        replays = [f"{s.id} replays {s.replay_of}" for s in day.segments if s.replay_of]
+        print(f"  ok {len(stored)} H.264 annotated clips; disclosed: {', '.join(replays)}")
+
+        def entity_at(sighting) -> str:
+            ts = timeline.property_ts(day.date, segments[sighting.segment], sighting.at_s)
+            x, y = sighting.point
+            row = db.execute(
+                "SELECT d.entity_id FROM detections d JOIN frames f USING (frame_id) "
+                "WHERE f.segment_id = ? AND f.ts = ? AND ? BETWEEN d.x1 AND d.x2 "
+                "AND ? BETWEEN d.y1 AND d.y2 ORDER BY (d.x2 - d.x1) * (d.y2 - d.y1)",
+                [sighting.segment, ts.isoformat(timespec="seconds"), x, y],
+            ).fetchone()
+            require(row is not None, f"no vehicle stored at {sighting}")
+            return row[0]
+
+        require(any(c.same for c in day.reid_checks), "no positive re-ID check in the manifest")
+        require(any(not c.same for c in day.reid_checks), "no negative re-ID check in the manifest")
+        for c in day.reid_checks:
+            a, b = entity_at(c.a), entity_at(c.b)
+            visits = index.get_entity(a).visits
+            if c.same:
+                require(a == b and visits >= 2, f"{c.name}: got {a} and {b}, visits {visits}")
+                print(f"  ok {c.name}: {a}, {visits} visits")
+            else:
+                require(a != b, f"{c.name}: both are {a}")
+                print(f"  ok {c.name}: {a} and {b}")
+
+        # parked cars seen again by the same camera are not return visits
+        returning = {}
+        for row in db.execute(
+            "SELECT d.entity_id, f.segment_id FROM detections d JOIN frames f USING (frame_id) "
+            "JOIN entities e USING (entity_id) WHERE e.visits > 1"
+        ):
+            returning.setdefault(row[0], set()).add(row[1])
+        scenes = {s.id: s.scene for s in day.segments}
+        wrong = {
+            e: sorted(seen)
+            for e, seen in returning.items()
+            if {scenes[s] for s in seen} <= {"carpark", "shopfront"}
+        }
+        require(not wrong, f"parked cars counted as return visits: {wrong}")
+        for entity, seen in sorted(returning.items()):
+            print(f"  returning vehicle {entity}: {', '.join(sorted(seen))}")
+
+    sweep = ROOT / "eval" / "results" / "reid_sweep.json"
+    require(sweep.is_file(), "eval/results/reid_sweep.json is missing")
+    result = json.loads(sweep.read_text())
+    require(bool(result.get("pair_rates") and result.get("gallery")), "the sweep is empty")
+    print(f"  ok reid_sweep.json: {len(result['gallery'])} thresholds, tau {result['chosen_tau']}")
+
+    stats = json.loads((ROOT / "eval" / "results" / "perception_stats.json").read_text())
+    print(
+        f"  captions: {stats['captions']} written, "
+        f"{stats['captions_without_a_model']} of them without a model (from detections)"
+    )
+
+
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6}
 
 
 def main() -> int:

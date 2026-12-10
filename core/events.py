@@ -43,6 +43,7 @@ class Observation:
     entity_id: str | None = None
     point: Xy | None = None  # ground contact point, video only
     crossed: bool = False  # the source already saw a fence crossing
+    continuing: bool = False  # known to have been there all along: not a new visit
 
 
 @dataclass(eq=False)
@@ -66,6 +67,7 @@ class Track:
     pending_zone: str | None = None
     pending_since: datetime | None = None
     pending_count: int = 0
+    continuing: bool = False
 
     @property
     def dwell_s(self) -> float:
@@ -164,6 +166,7 @@ class EventBuilder:
             frame_id=frame_id,
             point=obs.point,
             crossed=obs.crossed,
+            continuing=obs.continuing,
         )
         self.active.append(track)
         return track
@@ -222,6 +225,8 @@ class EventBuilder:
     def _event(self, kind: str, ts: datetime, track: Track, frame_id: int) -> Event:
         self._events += 1
         attributes = {"cls": track.cls, "colour": track.colour, "make": track.make}
+        if track.continuing:
+            attributes["continuing"] = True
         if kind in ("ENTERED", "MOVED"):
             attributes["log"] = (
                 f"{describe(track.cls, track.colour, track.make)} spotted at "

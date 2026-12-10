@@ -16,6 +16,7 @@ segments:
     clip_end_s: 62.5
     property_start: "10:30:00"
     camera_zone: parking
+    scene: carpark
     label: "Mid-morning: car park camera"
   - id: s4
     clip: clips_raw/pexels-28125710.mp4
@@ -23,6 +24,7 @@ segments:
     clip_end_s: 28.8
     property_start: "11:30:00"
     camera_zone: parking
+    view: aerial  # straight down: needs the aerial-trained detector
     label: "Late morning: drone overview of the car park"
     note: "first 4 s trimmed: the hovering drone drifts past the motion limit"
   - id: s5
@@ -31,6 +33,7 @@ segments:
     clip_end_s: 78.1
     property_start: "13:00:00"
     camera_zone: parking
+    scene: carpark
     label: "Early afternoon: car park camera"
     note: "same car park as s3: cars parked throughout are not return visits"
   - id: s6
@@ -46,6 +49,7 @@ segments:
     clip_end_s: 67.8
     property_start: "15:30:00"
     camera_zone: parking
+    scene: carpark
     label: "Afternoon: car park camera, zoomed view"
     note: "same car park as s3: cars parked throughout are not return visits"
   - id: s8
@@ -69,6 +73,7 @@ segments:
     clip_end_s: 27.9
     property_start: "18:35:02"
     camera_zone: building_entrance
+    scene: shopfront
     label: "Evening, rain: shop entrance camera"
   - id: s11
     clip: clips_raw/Video Project.mp4
@@ -76,12 +81,24 @@ segments:
     clip_end_s: 24.6
     property_start: "18:35:39"
     camera_zone: building_entrance
+    scene: shopfront
     label: "Evening, rain: shop entrance camera, continued"
     note: "continues s10 on the same camera: the same parked car is not a return visit"
 reid_negative_checks:
   - >-
     The blue SUV on the driveway (s1, about 5 s in) and the navy blue sedan on the driveway
     (s6, about 6 s in) are different vehicles of similar colour. Re-ID must not merge them.
+# The same two statements as machine-readable checks: a box picked out by eye (clip seconds,
+# native pixels).
+reid_checks:
+  - name: the blue SUV of s1 is recognised in the replayed segment
+    same: true
+    a: {segment: s1, at_s: 5, point: [405, 540]}
+    b: {segment: s9, at_s: 5, point: [405, 540]}
+  - name: the blue SUV (s1) and the navy sedan (s6) stay different vehicles
+    same: false
+    a: {segment: s1, at_s: 5, point: [405, 540]}
+    b: {segment: s6, at_s: 6, point: [1245, 705]}
 known_gaps:
   - "No night footage: night alerts are shown on the text scenarios only."
   - "Nobody stays in place for 60 s: LOITER is shown on the text scenarios only."

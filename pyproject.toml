@@ -21,6 +21,19 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+perception = [
+    "imageio-ffmpeg>=0.8.2",
+    "lap>=0.5.14",
+    "open-clip-torch>=4.3.0",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "ultralytics>=8.4.233",
+]
+
+# Offline only (S6). The deployed app installs app/requirements.txt, which has none of these.
+[tool.uv]
+# ultralytics asks for opencv-python; the headless build provides the same cv2 module
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

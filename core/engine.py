@@ -84,6 +84,13 @@ class Engine:
         self._guard_open_alerts(ts)
         return update
 
+    def end_view(self) -> None:
+        """The footage stops here. Nothing is claimed to have left, and the silence until the
+        next view is not a lost feed."""
+        self.builder.active.clear()
+        self._packet = self._flying_since = self._last_frame = None
+        self._active = {}
+
     def tick(self, now: datetime) -> None:
         """Notice silence. Call with the current time even when nothing arrives."""
         last = self._packet
@@ -119,7 +126,10 @@ class Engine:
                 tag="whitelisted" if event.entity_id in self.whitelist else "unknown",
             )
             self._visits[event.entity_id] = [event.ts]
-        elif (event.ts - entity.last_seen).total_seconds() >= VISIT_GAP_S:
+        elif (
+            not event.attributes.get("continuing")
+            and (event.ts - entity.last_seen).total_seconds() >= VISIT_GAP_S
+        ):
             self._visits[event.entity_id].append(event.ts)
             entity.visits += 1
 

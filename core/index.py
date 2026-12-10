@@ -20,7 +20,7 @@ from core.schemas import (
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS frames(frame_id INTEGER PRIMARY KEY, ts TEXT, source TEXT,
     segment_id TEXT, camera_zone TEXT, caption TEXT, thumb TEXT, alt_m REAL, battery REAL,
-    telemetry_ref TEXT, telemetry_stale INT DEFAULT 0);
+    telemetry_ref TEXT, telemetry_stale INT DEFAULT 0, caption_ref INT);
 CREATE TABLE IF NOT EXISTS detections(id INTEGER PRIMARY KEY, frame_id INT, cls TEXT, conf REAL,
     x1 REAL, y1 REAL, x2 REAL, y2 REAL, track_id INT, entity_id TEXT, object_zone TEXT,
     colour TEXT, crop_path TEXT);
@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS alerts(alert_id TEXT PRIMARY KEY, ts TEXT, rule_id TE
     evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT, message TEXT,
     incident_id TEXT);
 CREATE TABLE IF NOT EXISTS telemetry(ts TEXT PRIMARY KEY, packet TEXT);
+CREATE TABLE IF NOT EXISTS segments(segment_id TEXT PRIMARY KEY, start TEXT, "end" TEXT,
+    camera_zone TEXT, label TEXT, replay_of TEXT, note TEXT, clip TEXT);
 CREATE TABLE IF NOT EXISTS caption_emb(frame_id INTEGER PRIMARY KEY, emb BLOB);
 CREATE VIRTUAL TABLE IF NOT EXISTS frames_fts USING fts5(caption, content='frames',
     content_rowid='frame_id');
@@ -57,6 +59,7 @@ TABLES = (
     "alerts",
     "caption_emb",
     "telemetry",
+    "segments",
 )
 
 _STOPWORDS = set(
@@ -116,10 +119,15 @@ class Index:
 
     def _upgrade(self) -> None:
         """Add columns that older databases do not have."""
-        present = {row["name"] for row in self.db.execute("PRAGMA table_info(alerts)")}
-        for column in ("message", "incident_id"):
-            if column not in present:
-                self.db.execute(f"ALTER TABLE alerts ADD COLUMN {column} TEXT")
+        added = {
+            "alerts": (("message", "TEXT"), ("incident_id", "TEXT")),
+            "frames": (("caption_ref", "INT"),),
+        }
+        for table, columns in added.items():
+            present = {row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")}
+            for column, kind in columns:
+                if column not in present:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
 
     def clear(self) -> None:
         for table in TABLES:
@@ -135,16 +143,28 @@ class Index:
     # writes
 
     def add_frame(
-        self, frame: FrameRecord, alt_m: float | None = None, battery: float | None = None
+        self,
+        frame: FrameRecord,
+        alt_m: float | None = None,
+        battery: float | None = None,
+        caption_ref: int | None = None,  # uncaptioned: the frame whose caption applies
     ) -> None:
         row = frame.model_dump()
         row["ts"] = _iso(frame.ts)
         row["thumb"] = row.pop("thumb_path")
-        self._insert("frames", row | {"alt_m": alt_m, "battery": battery})
+        extra = {"alt_m": alt_m, "battery": battery, "caption_ref": caption_ref}
+        self._insert("frames", row | extra)
 
     def add_telemetry(self, packet: TelemetryPacket) -> None:
         row = {"ts": _iso(packet.ts), "packet": packet.model_dump_json()}
         self._insert("telemetry", row, replace=True)
+
+    def add_segment(self, segment_id, start, end, camera_zone, label="", replay_of=None,
+                    note="", clip=None) -> None:
+        """A part of the video day. The UI shows its label, e.g. that footage is replayed."""
+        row = {"segment_id": segment_id, "start": _iso(start), '"end"': _iso(end)}
+        row |= {"camera_zone": camera_zone, "label": label, "replay_of": replay_of}
+        self._insert("segments", row | {"note": note, "clip": clip}, replace=True)
 
     def add_detection(self, det: Detection, entity_id: str | None = None) -> None:
         row = det.model_dump(exclude={"bbox"})
@@ -250,6 +270,10 @@ class Index:
         sql = "SELECT packet FROM telemetry WHERE ts <= ? ORDER BY ts DESC LIMIT 1"
         row = self.db.execute(sql, [_iso(ts)]).fetchone()
         return TelemetryPacket.model_validate_json(row["packet"]) if row else None
+
+    def segments(self) -> list[dict]:
+        sql = "SELECT * FROM segments ORDER BY start, segment_id"
+        return [dict(row) for row in self.db.execute(sql)]
 
     def query_alerts(self, start=None, end=None) -> list[Alert]:
         where, params = _time_filter("ts", start, end)

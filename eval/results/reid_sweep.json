@@ -1,0 +1,184 @@
+{
+ "chosen_tau": 0.995,
+ "score": "0.6*cos(CLIP ViT-B/32) + 0.3*attribute match + 0.1*size match",
+ "assumptions": {
+  "same": "parked in the same spot of the same camera in two segments (no replays)",
+  "different": "two same-class vehicles on screen together, boxes not overlapping"
+ },
+ "vehicle_tracks": 421,
+ "with_embedding": 405,
+ "labelled_pairs": [
+  {
+   "name": "the blue SUV of s1 is recognised in the replayed segment",
+   "a": "s1:1",
+   "b": "s9:1",
+   "same_vehicle": true,
+   "score": 1.0,
+   "merged_at_chosen_tau": true
+  },
+  {
+   "name": "the blue SUV (s1) and the navy sedan (s6) stay different vehicles",
+   "a": "s1:1",
+   "b": "s6:6",
+   "same_vehicle": false,
+   "score": 0.6203,
+   "merged_at_chosen_tau": false
+  }
+ ],
+ "known_same_pairs": 32,
+ "known_different_pairs": 27264,
+ "score_quantiles_min_p5_p50_p95_p99_max": {
+  "same": [
+   0.8011,
+   0.8196,
+   0.9698,
+   0.9778,
+   0.9836,
+   0.9836
+  ],
+  "different": [
+   0.3504,
+   0.546,
+   0.7496,
+   0.9576,
+   0.9744,
+   0.9911
+  ]
+ },
+ "pair_rates": [
+  {
+   "tau": 0.6,
+   "false_accept_rate": 0.856,
+   "false_reject_rate": 0.0
+  },
+  {
+   "tau": 0.7,
+   "false_accept_rate": 0.6058,
+   "false_reject_rate": 0.0
+  },
+  {
+   "tau": 0.8,
+   "false_accept_rate": 0.2614,
+   "false_reject_rate": 0.0
+  },
+  {
+   "tau": 0.85,
+   "false_accept_rate": 0.1525,
+   "false_reject_rate": 0.3125
+  },
+  {
+   "tau": 0.9,
+   "false_accept_rate": 0.1272,
+   "false_reject_rate": 0.3438
+  },
+  {
+   "tau": 0.95,
+   "false_accept_rate": 0.0678,
+   "false_reject_rate": 0.4062
+  },
+  {
+   "tau": 0.97,
+   "false_accept_rate": 0.0193,
+   "false_reject_rate": 0.5625
+  },
+  {
+   "tau": 0.98,
+   "false_accept_rate": 0.0033,
+   "false_reject_rate": 0.9375
+  },
+  {
+   "tau": 0.99,
+   "false_accept_rate": 0.0001,
+   "false_reject_rate": 1.0
+  },
+  {
+   "tau": 0.995,
+   "false_accept_rate": 0.0,
+   "false_reject_rate": 1.0
+  },
+  {
+   "tau": 0.999,
+   "false_accept_rate": 0.0,
+   "false_reject_rate": 1.0
+  }
+ ],
+ "gallery": [
+  {
+   "tau": 0.6,
+   "entities": 271,
+   "returning_entities": 21,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.7,
+   "entities": 284,
+   "returning_entities": 18,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.8,
+   "entities": 317,
+   "returning_entities": 14,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.85,
+   "entities": 330,
+   "returning_entities": 13,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.9,
+   "entities": 346,
+   "returning_entities": 7,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.95,
+   "entities": 364,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.97,
+   "entities": 376,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.98,
+   "entities": 382,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.99,
+   "entities": 383,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.995,
+   "entities": 383,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  },
+  {
+   "tau": 0.999,
+   "entities": 383,
+   "returning_entities": 4,
+   "false_merges": 0,
+   "false_splits": 0
+  }
+ ]
+}

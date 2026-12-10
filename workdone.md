@@ -1,34 +1,34 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S3 (cont.) more clips ✅ (2026-12-10, 22:55 IST) · **Next session:** S6 Offline perception + vehicle re-ID → type `Start session S6.` (`/model sonnet`, `/effort high`)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. S6 is slotted Fri 09:00–11:30, so about 10 h ahead.
+- **Last session:** S6 Offline perception + vehicle re-ID ✅ (2026-12-11, 00:07 IST) · **Next session:** S7 Full dashboard + caches + redeploy → type `Start session S7.` (`/model opus`, `/effort high`)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). S7 is slotted Fri 11:30–13:30; the day is about 9 h ahead of the schedule.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ |
 
 - **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - Licence terms for the 5 YouTube recordings are not recorded (user states they hold it): add them to `data/SOURCES.md` before the footage is shown publicly.
-  - Keys were replaced after a screenshot exposed them; check that local `.env` has the new ones too.
+  - Licence terms for the 5 YouTube recordings are not recorded (user states they hold it): add them to `data/SOURCES.md`.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
-  - Optional: Mistral returns 402 (no API plan). Enable a free plan only if it needs no card.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
-- **For S6/S7:**
-  - Day: `data/day_manifest.yaml` (load with `core.manifest.load_manifest`), clips in `data/clips_raw/` (local only). Zones are native pixels (drone clip 2560×1440): scale if frames are resized.
-  - Re-ID: s9 replays s1 (visits = 2); blue SUV (s1) and navy sedan (s6) must not merge. s3/s5/s7 (one car park) and s10/s11 (one camera) must NOT count parked cars as return visits.
-  - Pushing to `main` redeploys the app. Cloud installs `app/requirements.txt`: re-export it after any dependency change (command in README.md) and keep torch/ultralytics out of the main dependencies.
+- **For S7:**
+  - Video day is built: `data/property.db` (816 frames, 1,242 events, 0 alerts, `segments` table with labels and the s9 replay note), `data/thumbs/<seg>/<frame>.jpg`, `data/clips_annotated/<seg>.mp4` (H.264). All are in git (user, 2026-12-11).
+  - The app URL is public. User (2026-12-10): the footage is not to go public. Thumbnails and clips from s3, s5, s7, s10 and s11 are in the repo, but ask the user before the app, report or video SHOWS any of them.
+  - Rebuild: `uv run --group perception python -m perception.run_offline` (`--no-llm` uses the cache only). The cache `perception/cache/` is gitignored and local only.
+  - The video day raises 0 alerts (no night, loiter or restricted footage): the alerts demo stays on the text scenarios.
+  - Uncaptioned frames point to a caption via `frames.caption_ref` (the tools resolve it). Parked cars get "parked at" logs, not arrivals.
   - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
   - Fix in S7: without a model, the alerts question lists objects instead of alerts; a starter button label is cut off.
+  - Pushing to `main` redeploys; keep torch/ultralytics in the `perception` group only (`app/requirements.txt` unchanged).
 - **Key decisions:**
-  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; Streamlit Community Cloud (not HF Spaces) — plan §3, report/notes.md S4
-  - No own footage → a simulated patrol day: 10 segments from 9 clips (4 stock, 5 YouTube recordings the user states they hold the licence for); no night or loiter footage — plan §2.2, `data/day_manifest.yaml`
+  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss → template; local YOLO; Streamlit Community Cloud — plan §3
+  - Simulated patrol day: 10 segments from 9 clips; no night or loiter footage — plan §2.2, `data/day_manifest.yaml`
   - Rules for every event; LLM only on triggers and questions; code guards and the safety override have the last word — plan §5.11
-  - Own tool loop (no LangGraph); the model's tools are read-only — report/notes.md S4
-  - Vehicle re-ID only; people get track-level dwell only — plan §5.7
-  - Innovation: drone-action recommendations, plain-English rule compiler with back-test, generated scenario suite — plan §0.1
-  - Python 3.12 through uv (the system Python is 3.14); no system ffmpeg or pandoc — SESSIONS.md S1, S6, S9
+  - Vehicle re-ID only, τ = 0.995 (above every known-different pair); parked cars matched by place — plan §5.7, report/notes.md S6
+  - Aerial segments use YOLO11s-OBB (COCO YOLO finds nothing top-down) — report/notes.md S6
+  - Python 3.12 through uv; no system ffmpeg (imageio-ffmpeg) — SESSIONS.md S1, S6
 
 ## Session log
 
@@ -160,3 +160,17 @@
 - **Next:** user adds the 6 source URLs and licence terms, then rerun the S3 check.
 - **Later (same day):** user supplied 5 of the 6 source URLs; at the user's correction the road zones of `34efbb1a6d` and `pixabay-28092` are now `driveway` (s1, s2, s9), so the video day has no `main_gate`. Check still FAILS on one URL.
 - **Final:** `34efbb1a6d` (segment s2) removed, no source link found. `check.py s3` → `S3 PASS`; 10 segments, 9 clips. Committed and pushed by the agent on the user's explicit request.
+
+### S6: Offline perception + vehicle re-ID (2026-12-10/11, 22:59–00:07 IST)
+- **Model used:** Sonnet 5.5 · high, then Opus 5.5 · medium for the re-ID fix
+- **Goal:** Real drone footage becomes an indexed, captioned property day in which the same vehicle is recognised across visits and different vehicles are not confused.
+- **Done:**
+  - `perception/`: `timeline.py` (PTS sampling, property clock, flight windows), `tracks.py` (class vote, debounce, stationary, best crops), `reid.py` (gallery, sweep, rates), `vlm.py` (batched Gemini reader, per-image cache), `day.py` (engine run, caption choice, DB writer), `models.py` (YOLO11n / YOLO11s-OBB + ByteTrack, CLIP ViT-B/32), `video.py`, `run_offline.py`.
+  - Core: `Engine.end_view()`, `Observation.continuing`, `frames.caption_ref`, `segments` table, `Segment.scene/view`, `reid_checks` in the manifest; `check.py s6`; uv group `perception`.
+  - Tests: `test_video_core.py`, `test_perception_tracks.py`, `test_reid.py`, `test_vlm.py`, `test_day.py`.
+  - Outputs: `data/property.db`, `data/thumbs/`, `data/clips_annotated/`, `eval/results/reid_sweep.json`, `eval/results/perception_stats.json`; notes in `report/notes.md`.
+- **Check:** `uv run python scripts/check.py s6` → PASS (`S6 PASS`); `uv run pytest -q` → `395 passed`.
+- **Decisions:** τ = 0.995: different cars on screen together score up to 0.991, so no lower τ is safe; parked cars match by spot (score ≥ 0.80) and are never a new visit. All clips sent to Gemini (user's choice, asked first). Thumbnails and clips committed (user).
+- **Deviations from plan:** τ far above the plan's "high" guess; s4 needs an aerial detector; captions 6 frames/request, attributes 16 crops/request.
+- **Problems / open issues:** the positive re-ID check is a replay of identical pixels (disclosed); CLIP cannot tell individual cars apart; 0 alerts on the video day; Gemini 503/429 on the first run (cache made reruns free).
+- **Next:** S7: read SESSIONS.md S7, show the video day in the app, and ask the user before displaying YouTube-segment frames.

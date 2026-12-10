@@ -96,3 +96,17 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 > start session 3
 - **Out:** tests first, then the motion probe, zone tool, manifest validation, four zone files with overlays, and `check.py s3` (PASS).
 - **Changed:** the drone clip failed the motion limit and was trimmed rather than the limit raised; two clips with unknown source were left out.
+
+## S6: Offline perception + re-ID (2026-12-10 22:59 – 2026-12-11 00:07 IST) · Claude Code · Sonnet 5.5 high → Opus 5.5 medium
+
+**Prompt**
+> start session 6 and remind me to switch to opus medium when needed.
+- **Out:** asked first whether YouTube-segment frames may go to Gemini (user: all clips). Tests first, then the perception pipeline; the street detector found nothing in the drone clip, so an aerial detector was added.
+- **Caught:** at τ = 0.85 re-ID merged cars from different cities. Claude cropped the "returning" cars, saw the wrong matches, and recommended Opus.
+
+> go (on Opus 5.5 medium)
+- **Out:** measured 27,264 known-different pairs (max 0.991) and set τ = 0.995; parked cars matched by spot. Rerun gave an identical database; S6 PASS.
+
+> No let them push to git. /update-workdone and then commit and push
+- **Out:** thumbnails and annotated clips committed; agent committed and pushed on the user's explicit request.
+

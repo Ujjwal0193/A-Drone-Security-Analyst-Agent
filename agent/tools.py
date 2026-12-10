@@ -377,12 +377,17 @@ class Toolbox:
 
     def _frame_row(self, frame: dict) -> dict:
         self._saw(frame["frame_id"])
-        return {
+        row = {
             "frame_id": frame["frame_id"],
             "ts": frame["ts"],
             "camera_zone": frame.get("camera_zone"),
-            "caption": wrap_untrusted(frame.get("caption")),
         }
+        caption = frame.get("caption")
+        if not caption and (ref := frame.get("caption_ref")) is not None:
+            sql = "SELECT caption FROM frames WHERE frame_id = ?"
+            if linked := self.index.db.execute(sql, [ref]).fetchone():
+                caption, row["caption_from_frame"] = linked[0], ref
+        return row | {"caption": wrap_untrusted(caption)}
 
 
 def state_of(packet: TelemetryPacket, rules: dict, property_map: dict) -> dict:

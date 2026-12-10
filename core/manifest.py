@@ -3,6 +3,7 @@
 import json
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict
@@ -23,6 +24,27 @@ class Segment(BaseModel):
     label: str = ""  # shown in the UI, e.g. that the footage is replayed
     replay_of: str | None = None
     note: str = ""
+    scene: str | None = None  # segments filmed at the same place share one
+    view: Literal["ground", "aerial"] = "ground"  # aerial: looking straight down
+
+
+class Sighting(BaseModel):
+    """A vehicle picked out by eye: the box around `point` (native pixels) at clip time at_s."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    segment: str
+    at_s: float
+    point: tuple[float, float]
+
+
+class ReidCheck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    same: bool  # are a and b the same vehicle?
+    a: Sighting
+    b: Sighting
 
 
 class DayManifest(BaseModel):
@@ -32,11 +54,16 @@ class DayManifest(BaseModel):
     date: date
     segments: list[Segment]
     reid_negative_checks: list[str] = []
+    reid_checks: list[ReidCheck] = []
     known_gaps: list[str] = []
 
 
 def load_manifest(path: Path) -> DayManifest:
     return DayManifest.model_validate(yaml.safe_load(Path(path).read_text()))
+
+
+def scene_name(segment: Segment) -> str:
+    return segment.scene or Path(segment.clip).stem
 
 
 def _zone_problems(path: Path, width: int, height: int) -> list[str]:
