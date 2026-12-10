@@ -1,5 +1,6 @@
 """Session acceptance checks: uv run python scripts/check.py s2"""
 
+import os
 import re
 import subprocess
 import sys
@@ -187,7 +188,85 @@ def s4() -> None:
     require(not failures, f"failed: {failures}")
 
 
-CHECKS = {"s1": s1, "s2": s2, "s4": s4}
+S5_PAGES = ("Home.py", "views/about.py", "views/scenarios.py", "views/ask.py")
+APP_URL = re.compile(r"^Live app: (https://[a-z0-9-]+\.streamlit\.app)/?\s*$", re.MULTILINE)
+
+
+def s5() -> None:
+    from streamlit.testing.v1 import AppTest
+
+    # set to empty so that .env cannot supply keys: this check makes no LLM call
+    for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "MISTRAL_API_KEY"):
+        os.environ[key] = ""
+    for page in S5_PAGES:
+        at = AppTest.from_file(str(ROOT / "app" / page), default_timeout=30).run()
+        require(not at.exception, f"{page}: {[e.value for e in at.exception]}")
+        print(f"  ok page {page}")
+
+    requirements = (ROOT / "app" / "requirements.txt").read_text().lower()
+    require("streamlit==" in requirements, "requirements.txt does not pin streamlit")
+    require(
+        not re.search(r"torch|ultralytics", requirements),
+        "requirements.txt pulls in torch or ultralytics",
+    )
+    print("  ok app/requirements.txt: no torch or ultralytics")
+
+    found = APP_URL.search((ROOT / "README.md").read_text())
+    require(found is not None, "README.md has no 'Live app: https://<name>.streamlit.app' line")
+    url = found.group(1)
+    with tempfile.TemporaryDirectory() as tmp:
+        jar = str(Path(tmp) / "cookies")
+        # a public app redirects once to set cookies; a private one ends on a login host
+        got = subprocess.run(
+            [
+                "curl",
+                "-sfIL",
+                "--max-time",
+                "60",
+                "-c",
+                jar,
+                "-b",
+                jar,
+                "-o",
+                os.devnull,
+                "-w",
+                "%{http_code} %{url_effective}",
+                url,
+            ],
+            capture_output=True,
+            text=True,
+        )
+    code, _, final = got.stdout.partition(" ")
+    require(
+        got.returncode == 0 and code == "200" and final.startswith(url),
+        f"{url} is not publicly reachable (curl {got.returncode}, got {got.stdout!r})",
+    )
+    print(f"  ok {url} -> 200")
+
+    # the host deploys origin/main, so that is the file list that matters
+    git = ["git", "-C", str(ROOT)]
+    subprocess.run([*git, "fetch", "-q", "origin", "main"], check=True)
+    files = subprocess.run(
+        [*git, "ls-tree", "-r", "-z", "--name-only", "origin/main"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split("\0")
+    bad = [
+        f
+        for f in files
+        if f.lower().endswith(".pdf")
+        or Path(f).name.startswith(".env")
+        or f.endswith("secrets.toml")
+        or "clips_raw" in f
+    ]
+    require(not bad, f"confidential or raw files on origin/main: {bad}")
+    for needed in ("app/Home.py", "app/requirements.txt"):
+        require(needed in files, f"{needed} is not on origin/main: commit and push")
+    print(f"  ok origin/main: {len(files) - 1} files, no PDF, .env, secrets or raw clips")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s4": s4, "s5": s5}
 
 
 def main() -> int:
