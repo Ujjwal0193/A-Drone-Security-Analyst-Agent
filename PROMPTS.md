@@ -72,3 +72,20 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > here's the link to the repo … push it · I've created the hugging face acount, now what to do ?
 - **Out:** private repo connected and pushed after checking that no PDF or `.env` was in history. Before giving setup steps Claude re-checked hosting and found HF compute Spaces are now paid.
+
+## S5: Skeleton dashboard + deploy (2026-12-10, 17:55–18:20 IST) · Claude Code · Sonnet 5.5 · medium
+
+**Prompt**
+> start session 5
+- **Out:** tests first, then the three-page Streamlit app, slim requirements, `check.py s5`.
+- **Changed:** requirements moved to `app/` after Claude read the host's docs (root `uv.lock` would have taken priority).
+
+**Follow-ups**
+> commit and push
+- **Out:** staged files scanned for the PDF, `.env` and key patterns, then pushed.
+
+> like this? [screenshot of the Secrets box]
+- **Out:** format confirmed; Claude flagged that the screenshot exposed both keys and asked for new ones. Keys replaced.
+
+> here's the link: <app URL> · All the 3 points works properly [screenshot]
+- **Out:** link recorded in README, S5 check PASS, human check logged.

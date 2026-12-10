@@ -1,24 +1,24 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S4 Agent core ✅ (2026-12-10; repo pushed and hosting re-checked by 17:49) · **Next session:** S5 Skeleton dashboard + first deploy → type `Start session S5.` (`/model sonnet`, `/effort medium`)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. About 5 h ahead of it after S4.
+- **Last session:** S5 Skeleton dashboard + first deploy ✅ (2026-12-10, 18:20 IST) · **Next session:** S3 Clips, zones, day manifest → type `Start session S3.` (`/model sonnet`, `/effort low`)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. S5 finished before its 22:30 start slot, so about 5 h ahead.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ⬜ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ⬜ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
-- **Live links:** App: none yet · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - **Hosting changed (checked 2026-12-10):** HF now needs PRO ($9/mo) for Docker/Gradio Spaces, so S5 deploys to **Streamlit Community Cloud** (the plan's backup) from the private repo `Ujjwal0193/A-Drone-Security-Analyst-Agent`, branch `main`, with the app set to public.
-  - **Before S5 (user):** sign in at share.streamlit.io with GitHub. API keys go in the app's Secrets box, so S5 code must copy `st.secrets` into the environment. Apps sleep after 12 h without traffic.
-  - Clip hunt (S3 human part): can be done any time now.
+  - **Before S3 (user):** the clip hunt (S3 human part).
+  - Keys were replaced after a screenshot exposed them; check that local `.env` has the new ones too.
+  - The app sleeps after 12 h without traffic: open it daily during the review window.
   - Optional: Mistral returns 402 (no API plan). Enable a free plan only if it needs no card.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
-- **For S5/S7 (from S4):**
-  - Use `agent.providers.from_env()`, `agent.qa.ask`, `agent.triage.triage_database`, `agent.summaries`; open a new `Index` per request (SQLite is not thread-safe).
-  - `Chain.status` (live / fallback / degraded) drives the "degraded" badge.
+- **For S6/S7:**
+  - Pushing to `main` redeploys the app. Cloud installs `app/requirements.txt`: re-export it after any dependency change (command in README.md) and keep torch/ultralytics out of the main dependencies.
   - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
+  - Fix in S7: without a model, the alerts question lists objects instead of alerts; a starter button label is cut off.
 - **Key decisions:**
   - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; Streamlit Community Cloud (not HF Spaces) — plan §3, report/notes.md S4
   - No own footage → a simulated patrol day from stock clips, with the replayed segment disclosed — plan §2.2
@@ -119,3 +119,17 @@
 - **Deviations from plan:** HF Spaces (plan §3, §9; SESSIONS.md S5, S7) replaced by the plan's backup host.
 - **Problems / open issues:** Streamlit apps sleep after 12 h without traffic; a private-repo app must be switched to public. The published resource limits date from Feb 2024.
 - **Next:** S5: build the Streamlit skeleton on the `night_intrusion` DB and deploy it from `main`.
+
+### S5: Skeleton dashboard + first deploy (2026-12-10)
+- **Model used:** Sonnet 5.5 · medium
+- **Goal:** A public, working link exists by the end of Day 1.
+- **Done:**
+  - `app/Home.py`, `app/views/` (about, scenarios, ask), `app/common.py`: runner for all 8 scenarios checked against expected alerts; chat with citations and tool-call expander; degraded badge; `st.secrets` copied to the environment; model and caption text markdown-escaped.
+  - `app/requirements.txt` (exported, no torch/ultralytics), `streamlit` in `pyproject.toml`/`uv.lock`, `README.md` with the live link, `tests/test_app.py` (21 tests), `s5` in `scripts/check.py`.
+  - Deployed by the user to Streamlit Community Cloud: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s5` → PASS (`315 passed`, `S5 PASS`).
+- **Human check (user, incognito):** all 3 points work; a Gemini 3.5 Flash-Lite answer cited frame 1 with 2 tool calls.
+- **Decisions:** requirements file lives in `app/` — Cloud reads root `uv.lock` before a root `requirements.txt`.
+- **Deviations from plan:** Streamlit Community Cloud instead of an HF Space; the check follows redirects to a 200 on the app's own URL and lists files on `origin/main`. The agent committed and pushed, on the user's explicit request.
+- **Problems / open issues:** both API keys appeared in a screenshot in chat (user reports them replaced; never in git). Keyless answer to the alerts question lists objects. Cold-start time not measured.
+- **Next:** S3: read SESSIONS.md S3 and process the user's clips.

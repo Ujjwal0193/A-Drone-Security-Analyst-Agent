@@ -66,3 +66,9 @@
 - **AI mistake caught:** two models Claude recommended from search results failed live testing, so model choice was made by test, not by reputation.
 - **Hosting trade-off (checked 2026-12-10):** HF Spaces now needs PRO for Docker/Gradio, so the free choice is Streamlit Community Cloud: code stays in a private repo, but the app sleeps after 12 h idle.
 - **Process:** re-verifying a day-old plan assumption in the official docs avoided discovering a paywall in the middle of the first deploy.
+
+## S5: Dashboard and deploy
+- Live on Day 1 (Streamlit Community Cloud, private repo, public app); the host installs only the exported runtime requirements, so perception stays offline.
+- The runner shows each scenario's alerts compared with its expected file, so a reviewer can see correctness without running tests.
+- Frame captions and model replies are treated as untrusted: markdown is escaped before display.
+- Numbers: 315 tests; first live answer from Gemini 3.5 Flash-Lite, 2 tool calls, cited frame.

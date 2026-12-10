@@ -1,6 +1,6 @@
 # Drone Security Analyst Agent
 
-Live app: not deployed yet
+Live app: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app
 
 A docked drone patrols a property. The agent reads frame descriptions and telemetry, logs
 events, raises alerts with a recommended drone action, and answers questions about the
