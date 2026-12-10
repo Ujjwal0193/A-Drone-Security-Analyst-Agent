@@ -64,3 +64,5 @@
 - **Limitation:** the time guard covers clock times only. Counts and durations in free text are still checked only by citation. No `dateparser`: relative phrases ("last night") are resolved by the model from the data span, so they don't work in template mode.
 - **Numbers (S4 end):** 294 tests; live check 19 requests for 7 questions plus 1 triage; four models verified answering the same cited question.
 - **AI mistake caught:** two models Claude recommended from search results failed live testing, so model choice was made by test, not by reputation.
+- **Hosting trade-off (checked 2026-12-10):** HF Spaces now needs PRO for Docker/Gradio, so the free choice is Streamlit Community Cloud: code stays in a private repo, but the app sleeps after 12 h idle.
+- **Process:** re-verifying a day-old plan assumption in the official docs avoided discovering a paywall in the middle of the first deploy.

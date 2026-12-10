@@ -69,3 +69,6 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > yes add the extra gemini and groq models · I have also added mistral api ket
 - **Out:** each model tested alone before keeping it; two of Claude's own suggestions failed and were replaced. Mistral wired in but refused with 402.
+
+> here's the link to the repo … push it · I've created the hugging face acount, now what to do ?
+- **Out:** private repo connected and pushed after checking that no PDF or `.env` was in history. Before giving setup steps Claude re-checked hosting and found HF compute Spaces are now paid.

@@ -1,16 +1,17 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S4 Agent core ✅ (2026-12-10, ended ~17:00) · **Next session:** S5 Skeleton dashboard + first deploy → type `Start session S5.` (`/model sonnet`, `/effort medium`)
+- **Last session:** S4 Agent core ✅ (2026-12-10; repo pushed and hosting re-checked by 17:49) · **Next session:** S5 Skeleton dashboard + first deploy → type `Start session S5.` (`/model sonnet`, `/effort medium`)
 - **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. About 5 h ahead of it after S4.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ✅ | ✅ | ✅ | ⬜ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
-- **Live links:** Space: none yet · Report: none yet · Video: none yet
+- **Live links:** App: none yet · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - **Before S5:** create an HF account and Space. Add the API keys as Space secrets there (never in git or chat).
+  - **Hosting changed (checked 2026-12-10):** HF now needs PRO ($9/mo) for Docker/Gradio Spaces, so S5 deploys to **Streamlit Community Cloud** (the plan's backup) from the private repo `Ujjwal0193/A-Drone-Security-Analyst-Agent`, branch `main`, with the app set to public.
+  - **Before S5 (user):** sign in at share.streamlit.io with GitHub. API keys go in the app's Secrets box, so S5 code must copy `st.secrets` into the environment. Apps sleep after 12 h without traffic.
   - Clip hunt (S3 human part): can be done any time now.
   - Optional: Mistral returns 402 (no API plan). Enable a free plan only if it needs no card.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
@@ -19,7 +20,7 @@
   - `Chain.status` (live / fallback / degraded) drives the "degraded" badge.
   - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
 - **Key decisions:**
-  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; HF Spaces — plan §3, report/notes.md S4
+  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; Streamlit Community Cloud (not HF Spaces) — plan §3, report/notes.md S4
   - No own footage → a simulated patrol day from stock clips, with the replayed segment disclosed — plan §2.2
   - Rules for every event; LLM only on triggers and questions; code guards and the safety override have the last word — plan §5.11
   - Own tool loop (no LangGraph); the model's tools are read-only — report/notes.md S4
@@ -106,3 +107,15 @@
   - Mistral is untested live (402). Relative times ("last night") don't work in template mode.
   - Counts and durations in answers are checked only through citations.
 - **Next:** S5: read SESSIONS.md S5, then build the Streamlit skeleton on the `night_intrusion` DB and deploy it to the Space.
+
+### S4 (cont.): Repository and hosting (2026-12-10)
+- **Model used:** Sonnet 5.5 · medium
+- **Goal:** Back up the work and confirm the deploy target before S5.
+- **Done:**
+  - Private repo `Ujjwal0193/A-Drone-Security-Analyst-Agent` set as `origin`; branch renamed `master` → `main`; merged its README commit and pushed `162c558` (by the agent, on the user's explicit request).
+  - Checked hosting in the official docs and recorded the change in `workdone.md`.
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s4` → PASS (`294 passed`, `S4 PASS`, 19/30 live requests).
+- **Decisions:** deploy to Streamlit Community Cloud — HF now requires PRO to create Docker or Gradio Spaces.
+- **Deviations from plan:** HF Spaces (plan §3, §9; SESSIONS.md S5, S7) replaced by the plan's backup host.
+- **Problems / open issues:** Streamlit apps sleep after 12 h without traffic; a private-repo app must be switched to public. The published resource limits date from Feb 2024.
+- **Next:** S5: build the Streamlit skeleton on the `night_intrusion` DB and deploy it from `main`.
