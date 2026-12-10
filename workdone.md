@@ -1,7 +1,7 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S3 Clips, zones, day manifest ✅ (2026-12-10, 22:40 IST) · **Next session:** S6 Offline perception + vehicle re-ID → type `Start session S6.` (`/model sonnet`, `/effort high`)
+- **Last session:** S3 (cont.) more clips ✅ (2026-12-10, 22:55 IST) · **Next session:** S6 Offline perception + vehicle re-ID → type `Start session S6.` (`/model sonnet`, `/effort high`)
 - **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. S6 is slotted Fri 09:00–11:30, so about 10 h ahead.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
@@ -10,20 +10,20 @@
 
 - **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - Confirm the zones: look at the four PNGs in `data/overlays/` before S6.
+  - Licence terms for the 5 YouTube recordings are not recorded (user states they hold it): add them to `data/SOURCES.md` before the footage is shown publicly.
   - Keys were replaced after a screenshot exposed them; check that local `.env` has the new ones too.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
   - Optional: Mistral returns 402 (no API plan). Enable a free plan only if it needs no card.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
 - **For S6/S7:**
   - Day: `data/day_manifest.yaml` (load with `core.manifest.load_manifest`), clips in `data/clips_raw/` (local only). Zones are native pixels (drone clip 2560×1440): scale if frames are resized.
-  - Re-ID: s5 replays s1 (visits = 2); the blue SUV (s1) and navy sedan (s3) must not merge. Drone-clip people are tiny and may be missed.
+  - Re-ID: s9 replays s1 (visits = 2); blue SUV (s1) and navy sedan (s6) must not merge. s3/s5/s7 (one car park) and s10/s11 (one camera) must NOT count parked cars as return visits.
   - Pushing to `main` redeploys the app. Cloud installs `app/requirements.txt`: re-export it after any dependency change (command in README.md) and keep torch/ultralytics out of the main dependencies.
   - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
   - Fix in S7: without a model, the alerts question lists objects instead of alerts; a starter button label is cut off.
 - **Key decisions:**
   - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; Streamlit Community Cloud (not HF Spaces) — plan §3, report/notes.md S4
-  - No own footage → a simulated patrol day from 4 stock clips, replayed segment disclosed; no night or loiter footage — plan §2.2, `data/day_manifest.yaml`
+  - No own footage → a simulated patrol day: 10 segments from 9 clips (4 stock, 5 YouTube recordings the user states they hold the licence for); no night or loiter footage — plan §2.2, `data/day_manifest.yaml`
   - Rules for every event; LLM only on triggers and questions; code guards and the safety override have the last word — plan §5.11
   - Own tool loop (no LangGraph); the model's tools are read-only — report/notes.md S4
   - Vehicle re-ID only; people get track-level dwell only — plan §5.7
@@ -148,3 +148,15 @@
 - **Deviations from plan:** no dusk or night clip and nobody waiting 60 s; clips are 20–59 s (plan: 30–120 s); drone clip trimmed to 4–28.8 s (1.8% drift over the full clip, 0.82% trimmed). Clips were hunted and downloaded before the session.
 - **Problems / open issues:** user has not yet confirmed the overlays; source URLs and licences are as recorded at download, not re-checked online; two clips with unknown source left unused; the s4 frames show recognisable faces.
 - **Next:** S6: read SESSIONS.md S6 and run perception on the manifest segments.
+
+### S3 (cont.): Entrance zone and six more clips (2026-12-10)
+- **Model used:** Sonnet 5.5 · effort not visible
+- **Goal:** Fix the entrance zone and add the other clips, at the user's request.
+- **Done:** library entrance zone redrawn to the steps and walkway; 6 clips added (`data/zones/`, `data/overlays/`, 11 segments in `data/day_manifest.yaml`, rows in `data/SOURCES.md`).
+- **Check:** `uv run python scripts/check.py s3` → FAIL (6 clips have no source URL; all 11 motion scores and the zones pass).
+- **Decisions:** upper clip limit in `check.py s3` raised from 5 to 10 — user asked for the extra clips; shop clip starts at 6 s to cut the YouTube buttons.
+- **Deviations from plan:** 10 clips instead of 3–5; 6 are screen recordings or of unknown source.
+- **Problems / open issues:** licence rests on the user's statement, terms not recorded; the Supercircuits YouTube page showed no reuse licence; recognisable faces and a number plate in the shop clips. `16898311` still excluded (camera moves).
+- **Next:** user adds the 6 source URLs and licence terms, then rerun the S3 check.
+- **Later (same day):** user supplied 5 of the 6 source URLs; at the user's correction the road zones of `34efbb1a6d` and `pixabay-28092` are now `driveway` (s1, s2, s9), so the video day has no `main_gate`. Check still FAILS on one URL.
+- **Final:** `34efbb1a6d` (segment s2) removed, no source link found. `check.py s3` → `S3 PASS`; 10 segments, 9 clips. Committed and pushed by the agent on the user's explicit request.

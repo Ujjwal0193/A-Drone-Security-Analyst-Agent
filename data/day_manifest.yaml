@@ -8,9 +8,16 @@ segments:
     clip_start_s: 0
     clip_end_s: 20.5
     property_start: "08:12:00"
-    camera_zone: main_gate
-    label: "Morning: vehicles at the main gate"
-  - id: s2
+    camera_zone: driveway
+    label: "Morning: vehicles on the driveway"
+  - id: s3
+    clip: clips_raw/Video Project 1.mp4
+    clip_start_s: 0
+    clip_end_s: 62.5
+    property_start: "10:30:00"
+    camera_zone: parking
+    label: "Mid-morning: car park camera"
+  - id: s4
     clip: clips_raw/pexels-28125710.mp4
     clip_start_s: 4
     clip_end_s: 28.8
@@ -18,32 +25,66 @@ segments:
     camera_zone: parking
     label: "Late morning: drone overview of the car park"
     note: "first 4 s trimmed: the hovering drone drifts past the motion limit"
-  - id: s3
+  - id: s5
+    clip: clips_raw/Video Project 2.mp4
+    clip_start_s: 0
+    clip_end_s: 78.1
+    property_start: "13:00:00"
+    camera_zone: parking
+    label: "Early afternoon: car park camera"
+    note: "same car park as s3: cars parked throughout are not return visits"
+  - id: s6
     clip: clips_raw/pixabay-29947.mp4
     clip_start_s: 0
     clip_end_s: 24.8
     property_start: "14:20:00"
     camera_zone: driveway
     label: "Afternoon: cars and a person on the driveway"
-  - id: s4
+  - id: s7
+    clip: clips_raw/Video Project 3.mp4
+    clip_start_s: 6
+    clip_end_s: 67.8
+    property_start: "15:30:00"
+    camera_zone: parking
+    label: "Afternoon: car park camera, zoomed view"
+    note: "same car park as s3: cars parked throughout are not return visits"
+  - id: s8
     clip: clips_raw/pixabay-256696.mp4
     clip_start_s: 0
     clip_end_s: 59.1
     property_start: "16:40:00"
     camera_zone: building_entrance
     label: "Late afternoon: people at the building entrance"
-  - id: s5
+  - id: s9
     clip: clips_raw/pixabay-28092.mp4
     clip_start_s: 0
     clip_end_s: 20.5
     property_start: "17:20:00"
-    camera_zone: main_gate
-    replay_of: s1
+    camera_zone: driveway
     label: "Replayed footage of s1: simulated return visit"
+    replay_of: s1
+  - id: s10
+    clip: clips_raw/Video Project1.mp4
+    clip_start_s: 0
+    clip_end_s: 27.9
+    property_start: "18:35:02"
+    camera_zone: building_entrance
+    label: "Evening, rain: shop entrance camera"
+  - id: s11
+    clip: clips_raw/Video Project.mp4
+    clip_start_s: 6
+    clip_end_s: 24.6
+    property_start: "18:35:39"
+    camera_zone: building_entrance
+    label: "Evening, rain: shop entrance camera, continued"
+    note: "continues s10 on the same camera: the same parked car is not a return visit"
 reid_negative_checks:
   - >-
-    The blue SUV at the gate (s1, about 5 s in) and the navy blue sedan on the driveway
-    (s3, about 6 s in) are different vehicles of similar colour. Re-ID must not merge them.
+    The blue SUV on the driveway (s1, about 5 s in) and the navy blue sedan on the driveway
+    (s6, about 6 s in) are different vehicles of similar colour. Re-ID must not merge them.
 known_gaps:
-  - "No dusk or night footage: night alerts are shown on the text scenarios only."
+  - "No night footage: night alerts are shown on the text scenarios only."
   - "Nobody stays in place for 60 s: LOITER is shown on the text scenarios only."
+  - "No door is visible in s8: its zone is the steps and walkway in front of the building."
+  - "s10 and s11 carry the camera's own 2012 date stamp: the property clock is simulated."
+  - "No main gate on video: UNATTENDED_VEHICLE (gate only) cannot fire on the video day."

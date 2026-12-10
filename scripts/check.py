@@ -272,7 +272,8 @@ def s3() -> None:
 
     data = ROOT / "data"
     day = manifest.load_manifest(data / "day_manifest.yaml")
-    require(3 <= len({s.clip for s in day.segments}) <= 5, "the day needs 3 to 5 clips")
+    # upper limit raised from 5 to 10 at the user's request (2026-12-10)
+    require(3 <= len({s.clip for s in day.segments}) <= 10, "the day needs 3 to 10 clips")
     clips, moving = {}, []
     for segment in day.segments:
         path = data / segment.clip
