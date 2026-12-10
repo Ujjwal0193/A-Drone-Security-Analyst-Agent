@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import datetime, timedelta
 
 import pytest
@@ -140,3 +141,21 @@ def test_data_persists_and_clear_empties_it(tmp_path):
         assert ix.search("truck") == [] and ix.query_frames() == []
         ix.add_frame(frame(1, 0, "white car"))
         assert ids(ix.search("car")) == [1]
+
+
+def test_a_database_from_before_the_alert_columns_is_upgraded(tmp_path):
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.execute(
+        "CREATE TABLE alerts(alert_id TEXT PRIMARY KEY, ts TEXT, rule_id TEXT, severity TEXT, "
+        "entity_id TEXT, zone TEXT, reason TEXT, drone_action TEXT, human_action TEXT, "
+        "evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT)"
+    )
+    old.commit()
+    old.close()
+    alert = Alert(
+        alert_id="a1", ts=T, rule_id="LOITER", severity="MED", message="m", incident_id="I-001"
+    )
+    with Index(path) as index:
+        index.add_alert(alert)
+        assert index.query_alerts() == [alert]

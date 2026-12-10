@@ -1,0 +1,130 @@
+# The 12 built-in rules (plan §5.9).
+# Actions may use {zone} and {entity}. All thresholds are inclusive (>=, <=).
+# A security rule triggers on: dwell (min_dwell_s), visits (min_visits), a fence crossing
+# (params.trigger: crossing), or otherwise arrival. With `zones`, arrival includes moving in.
+
+- rule_id: LOITER
+  name: Person loitering
+  classes: [person]
+  min_dwell_s: 120
+  severity: MED
+  default_drone_action: "HOLD_OVER({zone})"
+  default_human_action: NOTIFY_OWNER
+  params:
+    message: "{subject} loitering"
+    night: {start: "22:00", end: "05:00", min_dwell_s: 60, severity: HIGH}
+
+- rule_id: NIGHT_PERSON
+  name: Person at night
+  classes: [person]
+  time_window: {start: "22:00", end: "05:00"}
+  severity: HIGH
+  default_drone_action: "HOLD_OVER({zone}) + ZOOM({entity})"
+  default_human_action: NOTIFY_OWNER
+  params:
+    message: "{subject} seen at night"
+
+- rule_id: RESTRICTED_ZONE
+  name: Restricted area entry
+  classes: [person, car, truck, bus, motorcycle, bicycle]
+  zones: [restricted_area]
+  severity: HIGH
+  default_drone_action: "TRACK({entity})"
+  default_human_action: DISPATCH_GUARD
+  params:
+    message: "{subject} detected"
+
+- rule_id: REPEAT_VEHICLE
+  name: Repeat vehicle
+  classes: [car, truck, bus, motorcycle]
+  min_visits: 3
+  severity: MED
+  default_drone_action: CONTINUE_PATROL
+  default_human_action: NOTIFY_OWNER
+  params:
+    message: "{subject} back for visit {visits}"
+    window_h: 24
+
+- rule_id: PERIMETER
+  name: Fence crossing
+  classes: [person, car, truck, bus, motorcycle, bicycle]
+  severity: HIGH
+  default_drone_action: "TRACK({entity})"
+  default_human_action: DISPATCH_GUARD
+  params:
+    message: "{subject} crossed the fence"
+    trigger: crossing
+
+- rule_id: UNATTENDED_VEHICLE
+  name: Unattended vehicle at the gate
+  classes: [car, truck, bus, motorcycle]
+  zones: [main_gate]
+  min_dwell_s: 900
+  severity: LOW
+  default_drone_action: CONTINUE_PATROL
+  default_human_action: NOTIFY_OWNER
+  params:
+    message: "{subject} left unattended"
+    escalate: {after_s: 1800, severity: MED}
+
+- rule_id: LOW_BATTERY
+  name: Low battery
+  category: safety
+  severity: HIGH
+  default_drone_action: RETURN_TO_DOCK
+  default_human_action: NO_ACTION
+  params:
+    message: "Low battery ({battery:.0f}%)"
+    max_battery: 20
+
+- rule_id: RTD_FEASIBILITY
+  name: Return-to-dock feasibility
+  category: safety
+  severity: CRITICAL
+  default_drone_action: RETURN_TO_DOCK
+  default_human_action: NO_ACTION
+  params:
+    message: "Battery barely enough to reach the dock"
+    cruise_mps: 5
+    drain_pct_per_s: 0.05
+    margin_pct: 10
+
+- rule_id: GEOFENCE
+  name: Geofence breach
+  category: safety
+  severity: HIGH
+  default_drone_action: RETURN_TO_DOCK
+  default_human_action: NOTIFY_OPERATOR
+  params:
+    message: "Drone outside the geofence"
+
+- rule_id: ALTITUDE
+  name: Altitude out of range
+  category: safety
+  severity: MED
+  default_drone_action: ADJUST_ALTITUDE
+  default_human_action: NO_ACTION
+  params:
+    message: "Altitude out of range"
+    min_m: 10
+    max_m: 60
+
+- rule_id: TELEMETRY_LOST
+  name: Telemetry lost
+  category: safety
+  severity: HIGH
+  default_drone_action: null  # no command can be sent; the dock failsafe takes over
+  default_human_action: NOTIFY_OPERATOR
+  params:
+    message: "Telemetry lost"
+    gap_s: 5
+
+- rule_id: FEED_LOST
+  name: Video feed lost
+  category: safety
+  severity: HIGH
+  default_drone_action: HOLD_POSITION
+  default_human_action: NOTIFY_OPERATOR
+  params:
+    message: "Video feed lost"
+    gap_s: 5

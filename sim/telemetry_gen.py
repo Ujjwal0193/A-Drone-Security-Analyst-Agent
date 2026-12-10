@@ -3,16 +3,13 @@
 Each window is one flight: docked -> launching -> hover over the zone -> rtd -> charging.
 """
 
-import json
 import random
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from functools import cache
-from pathlib import Path
 
 from core.schemas import TelemetryPacket
+from core.zones import load_property_map
 
-PROPERTY_MAP = Path(__file__).resolve().parents[1] / "data" / "property_map.json"
 TRANSIT_S = 30
 HOVER_ALT_M = 30.0
 DRAIN_PER_S = 0.05  # about 33 minutes of flight
@@ -45,11 +42,6 @@ class BatteryDrop:
 class GeofenceDrift:
     start: datetime
     end: datetime  # exclusive
-
-
-@cache
-def load_property_map() -> dict:
-    return json.loads(PROPERTY_MAP.read_text())
 
 
 def _plan(windows: list[Window]) -> list[tuple[datetime, str, str, float]]:

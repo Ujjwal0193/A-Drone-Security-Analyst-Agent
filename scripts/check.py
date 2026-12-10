@@ -1,5 +1,6 @@
-"""Session acceptance checks: uv run python scripts/check.py s1"""
+"""Session acceptance checks: uv run python scripts/check.py s2"""
 
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -7,7 +8,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.index import Index  # noqa: E402
-from sim.run_scenario import SCENARIO_DIR, ingest, load_scenario  # noqa: E402
+from sim.run_scenario import (  # noqa: E402
+    SCENARIO_DIR,
+    compare_alerts,
+    ingest,
+    load_scenario,
+)
+
+BRIEF_LINE = re.compile(r"[A-Z].+ at [a-z ]+, \d\d:\d\d\.")
 
 
 def require(condition: bool, message: str) -> None:
@@ -46,7 +54,45 @@ def s1() -> None:
     print(f"  ok index: {total} frames, {hits} truck hits, {len(rows)} in range")
 
 
-CHECKS = {"s1": s1}
+def s2() -> None:
+    folders = sorted(p for p in SCENARIO_DIR.iterdir() if p.is_dir())
+    require(len(folders) == 8, f"expected 8 scenario folders, found {len(folders)}")
+    failures, results = [], {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for folder in folders:
+            db = Path(tmp) / f"{folder.name}.db"
+            ingest(folder, db)
+            with Index(db) as index:
+                alerts, events = index.query_alerts(), index.query_events()
+            results[folder.name] = alerts
+            *_, expected = load_scenario(folder)
+            problems = compare_alerts(expected.alerts, alerts)
+            lines = [a.message for a in alerts]
+            lines += [e.attributes["log"] for e in events if "log" in e.attributes]
+            problems += [f"bad format: {x!r}" for x in lines if not BRIEF_LINE.fullmatch(x)]
+            failures += [f"{folder.name}: {p}" for p in problems]
+            status = "FAIL" if problems else "ok"
+            print(f"  {status} {folder.name}: {len(alerts)} alerts, {len(events)} events")
+            for a in alerts:
+                override = " (safety override)" if a.overridden_by_safety else ""
+                print(f"       [{a.severity}] {a.message} -> {a.drone_action}{override}")
+    require(not failures, "\n    " + "\n    ".join(failures))
+    require(
+        not [a for a in results["normal_day"] if a.severity in ("HIGH", "CRITICAL")],
+        "normal_day raised a HIGH or CRITICAL alert",
+    )
+    require(
+        any(
+            a.overridden_by_safety
+            and a.drone_action == "RETURN_TO_DOCK"
+            and a.human_action == "DISPATCH_GUARD"
+            for a in results["low_battery_during_track"]
+        ),
+        "safety override not flagged in low_battery_during_track",
+    )
+
+
+CHECKS = {"s1": s1, "s2": s2}
 
 
 def main() -> int:

@@ -13,9 +13,10 @@ CONTRACT_FIELDS = {
     s.Entity: "entity_id cls attributes emb first_seen last_seen visits tag",
     s.Event: "event_id ts type entity_id track_id zone frame_id attributes dwell_s",
     s.Rule: "rule_id name source classes zones time_window min_dwell_s min_visits "
-    "exclude_whitelisted severity default_drone_action default_human_action enabled",
+    "exclude_whitelisted severity default_drone_action default_human_action enabled "
+    "category params",
     s.Alert: "alert_id ts rule_id severity entity_id zone reason drone_action human_action "
-    "evidence_frames status source overridden_by_safety",
+    "evidence_frames status source overridden_by_safety message incident_id",
 }
 
 

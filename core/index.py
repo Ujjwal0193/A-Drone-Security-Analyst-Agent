@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS rules(rule_id TEXT PRIMARY KEY, name TEXT, source TEX
     enabled INT);
 CREATE TABLE IF NOT EXISTS alerts(alert_id TEXT PRIMARY KEY, ts TEXT, rule_id TEXT,
     severity TEXT, entity_id TEXT, zone TEXT, reason TEXT, drone_action TEXT, human_action TEXT,
-    evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT);
+    evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT, message TEXT,
+    incident_id TEXT);
 CREATE TABLE IF NOT EXISTS caption_emb(frame_id INTEGER PRIMARY KEY, emb BLOB);
 CREATE VIRTUAL TABLE IF NOT EXISTS frames_fts USING fts5(caption, content='frames',
     content_rowid='frame_id');
@@ -86,6 +87,7 @@ class Index:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._upgrade()
 
     def __enter__(self):
         return self
@@ -94,6 +96,13 @@ class Index:
         if exc_type is None:
             self.db.commit()
         self.db.close()
+
+    def _upgrade(self) -> None:
+        """Add columns that older databases do not have."""
+        present = {row["name"] for row in self.db.execute("PRAGMA table_info(alerts)")}
+        for column in ("message", "incident_id"):
+            if column not in present:
+                self.db.execute(f"ALTER TABLE alerts ADD COLUMN {column} TEXT")
 
     def clear(self) -> None:
         for table in TABLES:

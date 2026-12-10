@@ -244,8 +244,8 @@ FrameRecord:     frame_id, ts, source(video|text), segment_id, camera_zone, capt
 Detection:       frame_id, cls, conf, bbox, track_id, object_zone, colour, crop_path
 Entity:          entity_id, cls, attributes(json), emb(vector), first_seen, last_seen, visits, tag(unknown|whitelisted)
 Event:           event_id, ts, type(ENTERED|DWELLING|MOVED|EXITED|SAFETY), entity_id, track_id, zone, frame_id, attributes, dwell_s
-Rule:            rule_id, name, source(builtin|owner), classes, zones, time_window, min_dwell_s, min_visits, exclude_whitelisted, severity, default_drone_action, default_human_action, enabled
-Alert:           alert_id, ts, rule_id, severity(LOW|MED|HIGH|CRITICAL), entity_id, zone, reason, drone_action, human_action, evidence_frames, status(open|ack|closed), source(rule|agent), overridden_by_safety(bool)
+Rule:            rule_id, name, source(builtin|owner), classes, zones, time_window, min_dwell_s, min_visits, exclude_whitelisted, severity, default_drone_action, default_human_action, enabled, category(security|safety), params(json)
+Alert:           alert_id, ts, rule_id, severity(LOW|MED|HIGH|CRITICAL), entity_id, zone, reason, drone_action, human_action, evidence_frames, status(open|ack|closed), source(rule|agent), overridden_by_safety(bool), message(one-line alert text), incident_id
 ```
 
 **Zone precedence:**

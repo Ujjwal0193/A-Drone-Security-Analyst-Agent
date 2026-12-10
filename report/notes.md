@@ -19,3 +19,17 @@
 - Schema note: DB columns follow plan §4.3 (`thumb`, `attrs`, `evidence`); the pydantic models keep §4.2 names. `core/index.py` maps between them. Added `telemetry_ref`, `crop_path`, `events.track_id`.
 - Numbers: 118 tests, 8 scenarios, S1 check passes with no network and one runtime library (pydantic).
 - AI process: one prompt ran the session because the plan, check and file list were written first (S0). Caveat: the same agent wrote tests and code, so the first outside test of the expected alerts is the S2 rules engine.
+
+## S2: Event builder, rules, safety guard
+- Pipeline: observations → per-track state machine → 12 declarative rules (`rules/builtin.yaml`) → alert book (dedup, escalation, incidents) → safety guard → SQLite. No LLM and no network.
+- Rules are data. A security rule triggers on arrival, dwell, visit count or fence crossing; all thresholds are inclusive and tested at the boundary (119/120 s, 21:59:59/22:00:00, 299/300 s cooldown).
+- Sliding cooldown: a condition that persists raises one alert; it raises again only after 5 quiet minutes. A rise in severity edits the alert (day loiter MED → HIGH at night) instead of adding one.
+- Incidents group alerts of one kind, in one zone, within 5 minutes.
+- Safety guard is code, not prompt: low battery, return-to-dock feasibility or geofence cancels TRACK/ORBIT/HOLD_OVER/HOLD_POSITION, including actions already recommended for something still in view. It never rewrites alerts about things that have gone.
+- Two modes: video debounces 3 frames with a 2 s grace; text (4 s apart, deliberate sentences) has no debounce and a 10 s grace.
+- Silence is detected from the other stream: frames reveal lost telemetry, telemetry reveals a lost feed.
+- Re-ID in text mode: vehicles merge only on identical class, colour and make; people never. Limitations: a person lost for longer than the grace gets a new ID and can raise a second alert (same incident); whitelisting a person needs an ID supplied by the source; in text mode a fence crossing is recognised only from verbs like "climbing".
+- Contract extension: `Alert.message` (the brief-style line) and `incident_id`; `Rule.category` and `params`.
+- Libraries added: shapely (point-in-polygon, line crossing; brings numpy) and PyYAML (rule file).
+- Result: 8/8 scenarios raise exactly the expected alerts, written in S1 before the engine existed; 241 tests.
+- AI process: tests first per module. Review of its own code found a bug the tests missed (a later low battery rewrote an hours-old alert); reproduced with a test, then fixed in two steps.

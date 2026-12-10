@@ -113,6 +113,8 @@ class Rule(BaseModel):
     default_drone_action: str | None = None
     default_human_action: str | None = None
     enabled: bool = True
+    category: Literal["security", "safety"] = "security"
+    params: dict[str, Any] = Field(default_factory=dict)  # per-rule extras, see rules/builtin.yaml
 
 
 class Alert(BaseModel):
@@ -129,6 +131,8 @@ class Alert(BaseModel):
     status: Literal["open", "ack", "closed"] = "open"
     source: Literal["rule", "agent"] = "rule"
     overridden_by_safety: bool = False
+    message: str = ""  # the one-line alert, e.g. "Person loitering at main gate, 00:01."
+    incident_id: str | None = None
 
 
 class ExpectedAlert(BaseModel):
