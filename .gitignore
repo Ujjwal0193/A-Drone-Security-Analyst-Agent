@@ -20,3 +20,6 @@ perception/cache/
 
 # Local scratch databases
 data/dev/
+
+# LLM response cache (rebuilt on demand)
+data/cache/

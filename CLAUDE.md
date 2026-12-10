@@ -9,7 +9,7 @@ Design: `Drone_Security_Agent_Project_Plan.md` (v2). Sessions: `SESSIONS.md`. St
 4. Compare your model (from your system info) with the session's **Model** line. If they differ, say: "Recommended for this part: `/model <name>` and `/effort <level>`. Switch now, then say 'go'." Then wait. Always state the recommended effort, because you can't see the current one.
 5. Restate the session goal in one sentence, then start.
 
-## Deadline: Thu 11 Dec 2026, 19:30 IST
+## Deadline: Fri 11 Dec 2026, 19:30 IST
 Check the time with `TZ=Asia/Kolkata date` at the start of the session and before each big step. Compare it with the session's time box in SESSIONS.md. If the session is 30 min over, cut the next item on the plan's §10.1 cut order, write the cut down, and end the session.
 
 ## During the session

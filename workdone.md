@@ -1,28 +1,28 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S2 Event builder, rules, safety guard ✅ (2026-12-10) · **Next session:** S4 Agent core (before S3, per schedule) → type `Start session S4.` (`/model opus`, `/effort high`)
-- **Deadline:** **Thu 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. S2 ended about 15:55 on Wed, before its 17:45 box began.
+- **Last session:** S4 Agent core ✅ (2026-12-10, ended ~17:00) · **Next session:** S5 Skeleton dashboard + first deploy → type `Start session S5.` (`/model sonnet`, `/effort medium`)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). Time boxes are in the SESSIONS.md schedule. About 5 h ahead of it after S4.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ⬜ | ✅ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
 
 - **Live links:** Space: none yet · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - **Before S4:** create free Gemini and Groq API keys and put them in `.env` (never in chat).
-  - Create an HF account and Space before S5.
+  - **Before S5:** create an HF account and Space. Add the API keys as Space secrets there (never in git or chat).
   - Clip hunt (S3 human part): can be done any time now.
+  - Optional: Mistral returns 402 (no API plan). Enable a free plan only if it needs no card.
   - Cuts already made: no property map, no semantic search, 15 generated scenarios, ~6-page report.
-- **For S4 (from S2):**
-  - `core/engine.py` runs telemetry + frames → events and alerts; `uv run python -m sim.run_scenario <name>` writes `data/dev/<name>.db`.
-  - Agent output must pass `safety.apply` and `safety.is_valid_drone_action`; agent alerts use `source="agent"`.
-  - Active safety conditions are private (`Engine._active`); `get_drone_state()` needs a public accessor.
-  - `dateparser` for time questions is not added yet.
+- **For S5/S7 (from S4):**
+  - Use `agent.providers.from_env()`, `agent.qa.ask`, `agent.triage.triage_database`, `agent.summaries`; open a new `Index` per request (SQLite is not thread-safe).
+  - `Chain.status` (live / fallback / degraded) drives the "degraded" badge.
+  - Free quotas are per minute and tight: S7 must precompute answers and triage. `data/cache/` is gitignored, so shipped caches need their own path.
 - **Key decisions:**
-  - Free APIs and tools only (Gemini, Groq, local YOLO, HF Spaces) — plan §3
+  - Free APIs and tools only: Gemini 3.5 (Lite, Flash) → Groq gpt-oss (120b, 20b) → template; local YOLO; HF Spaces — plan §3, report/notes.md S4
   - No own footage → a simulated patrol day from stock clips, with the replayed segment disclosed — plan §2.2
-  - Rules for every event; the LLM only on triggers and questions; a code safety guard overrides security actions — plan §3, §5.11
+  - Rules for every event; LLM only on triggers and questions; code guards and the safety override have the last word — plan §5.11
+  - Own tool loop (no LangGraph); the model's tools are read-only — report/notes.md S4
   - Vehicle re-ID only; people get track-level dwell only — plan §5.7
   - Innovation: drone-action recommendations, plain-English rule compiler with back-test, generated scenario suite — plan §0.1
   - Python 3.12 through uv (the system Python is 3.14); no system ffmpeg or pandoc — SESSIONS.md S1, S6, S9
@@ -44,7 +44,7 @@
   - Ground truth for generated scenarios comes from a programmatic spec, never from the LLM.
 - **Deviations from plan:** none (v2 is the plan).
 - **Problems / open issues:**
-  - Deadline confirmed as Thu 11 Dec 19:30 IST (~28 h from the end of S0). The schedule was compressed to 1.5 days, with time boxes and cuts made in advance.
+  - Deadline confirmed as Fri 11 Dec 19:30 IST (~28 h from the end of S0). The schedule was compressed to 1.5 days, with time boxes and cuts made in advance.
   - The update-workdone skill wasn't pressure-tested with subagents (to save tokens). Its first real run is at the end of S1.
 - **Next:** S1: `uv init` with Python 3.12, then `core/schemas.py` from plan §4.2.
 
@@ -87,3 +87,22 @@
   - A person unseen past the grace (2 s in video) gets a new ID and can raise a second alert; tune in S6.
   - Nothing sets the whitelist yet (S5/S7); the `rules` DB table is empty (S8); text mode sees a fence crossing only from "climbing".
 - **Next:** S4: add the API keys to `.env`, then write failing tests for the agent loop with a mocked LLM (tool-call cap, JSON fallback, template mode).
+
+### S4: Agent core (2026-12-10)
+- **Model used:** Opus 5.5 · high (design), Sonnet 5.5 · medium (build)
+- **Goal:** An agent that answers questions and triages alerts using only evidence from its tools, cites its sources, and never makes a drone safety decision on its own.
+- **Done:**
+  - `agent/providers.py` (Gemini → Groq → Mistral → template; retry, cool-down, 30-request cap, cache, pacing), `agent/tools.py` (8 read-only tools), `agent/prompts.py`, `agent/loop.py` (≤5 tool calls).
+  - `agent/qa.py` (cited answers; invented frames and times rejected), `agent/triage.py` (code guards + safety override), `agent/summaries.py`, `agent/parser_fallback.py` (`--llm` flag).
+  - `core/index.py` telemetry table; `core/engine.py` `active_conditions`; `scripts/check.py s4`; 5 new test files.
+  - User-requested: weekday names fixed (deadline is Fri 11 Dec) and the model table updated in `SESSIONS.md`.
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s4` → PASS (`294 passed`, `S4 PASS`, 19/30 live requests).
+- **Decisions:**
+  - Non-whitelisted subjects can be downgraded one severity level at most — defeats injected "authorised" text.
+  - Model list chosen by live testing: qwen3.8-27b, gemini-3.1-flash-lite and 2.5-flash-lite rejected.
+- **Deviations from plan:** Llama is gone from Groq's free tier (gpt-oss used); `raise_alert`/`update_alert` are not model tools (code writes); `dateparser` not added; Mistral and request pacing added.
+- **Problems / open issues:**
+  - Earlier S4 runs failed on free per-minute limits until the check paced requests; assertions unchanged.
+  - Mistral is untested live (402). Relative times ("last night") don't work in template mode.
+  - Counts and durations in answers are checked only through citations.
+- **Next:** S5: read SESSIONS.md S5, then build the Streamlit skeleton on the `night_intrusion` DB and deploy it to the Space.

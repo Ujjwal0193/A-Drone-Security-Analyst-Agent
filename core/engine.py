@@ -49,6 +49,11 @@ class Engine:
     def alerts(self) -> list[Alert]:
         return self.book.alerts
 
+    @property
+    def active_conditions(self) -> dict[str, str]:
+        """Safety conditions holding right now, as {rule_id: reason}."""
+        return dict(self._active)
+
     # inputs
 
     def telemetry(self, packet: TelemetryPacket) -> None:

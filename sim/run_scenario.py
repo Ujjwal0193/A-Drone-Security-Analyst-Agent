@@ -90,6 +90,8 @@ def ingest(folder: Path, db_path: Path, fallback: Fallback | None = None) -> dic
     counts = {"frames": 0, "detections": 0, "stale_frames": 0}
     with Index(db_path) as index:
         index.clear()
+        for packet in telemetry:
+            index.add_telemetry(packet)
         for frame in sorted(frames, key=lambda f: f.ts):
             packet, stale = match_telemetry(frame.ts, telemetry)
             record = FrameRecord(
@@ -142,6 +144,7 @@ def ingest(folder: Path, db_path: Path, fallback: Fallback | None = None) -> dic
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scenario", help="name under sim/scenarios, or a scenario folder")
+    parser.add_argument("--llm", action="store_true", help="LLM fallback for odd phrasing")
     parser.add_argument("--db", type=Path, help="default: data/dev/<scenario>.db")
     args = parser.parse_args(argv)
 
@@ -154,7 +157,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     db = args.db or ROOT / "data" / "dev" / f"{folder.name}.db"
     db.parent.mkdir(parents=True, exist_ok=True)
-    counts = ingest(folder, db)
+    fallback = None
+    if args.llm:
+        from agent.parser_fallback import llm_parser
+        from agent.providers import from_env
+
+        fallback = llm_parser(from_env())
+    counts = ingest(folder, db, fallback=fallback)
     print(f"{folder.name} -> {db}: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     with Index(db) as index:
         for alert in index.query_alerts():

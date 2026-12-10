@@ -8,7 +8,14 @@ from datetime import datetime
 from pathlib import Path
 
 from core.aliases import CLASS_ALIASES, canonical_class, normalise_text
-from core.schemas import Alert, Detection, Entity, Event, FrameRecord
+from core.schemas import (
+    Alert,
+    Detection,
+    Entity,
+    Event,
+    FrameRecord,
+    TelemetryPacket,
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS frames(frame_id INTEGER PRIMARY KEY, ts TEXT, source TEXT,
@@ -27,6 +34,7 @@ CREATE TABLE IF NOT EXISTS alerts(alert_id TEXT PRIMARY KEY, ts TEXT, rule_id TE
     severity TEXT, entity_id TEXT, zone TEXT, reason TEXT, drone_action TEXT, human_action TEXT,
     evidence TEXT, status TEXT, source TEXT, overridden_by_safety INT, message TEXT,
     incident_id TEXT);
+CREATE TABLE IF NOT EXISTS telemetry(ts TEXT PRIMARY KEY, packet TEXT);
 CREATE TABLE IF NOT EXISTS caption_emb(frame_id INTEGER PRIMARY KEY, emb BLOB);
 CREATE VIRTUAL TABLE IF NOT EXISTS frames_fts USING fts5(caption, content='frames',
     content_rowid='frame_id');
@@ -40,7 +48,16 @@ CREATE INDEX IF NOT EXISTS idx_det_cls ON detections(cls, frame_id);
 CREATE INDEX IF NOT EXISTS idx_det_frame ON detections(frame_id);
 CREATE INDEX IF NOT EXISTS idx_events_entity ON events(entity_id, ts);
 """
-TABLES = ("frames", "detections", "entities", "events", "rules", "alerts", "caption_emb")
+TABLES = (
+    "frames",
+    "detections",
+    "entities",
+    "events",
+    "rules",
+    "alerts",
+    "caption_emb",
+    "telemetry",
+)
 
 _STOPWORDS = set(
     "a an the all any show find me list of at in on near by with and or event events".split()
@@ -124,6 +141,10 @@ class Index:
         row["ts"] = _iso(frame.ts)
         row["thumb"] = row.pop("thumb_path")
         self._insert("frames", row | {"alt_m": alt_m, "battery": battery})
+
+    def add_telemetry(self, packet: TelemetryPacket) -> None:
+        row = {"ts": _iso(packet.ts), "packet": packet.model_dump_json()}
+        self._insert("telemetry", row, replace=True)
 
     def add_detection(self, det: Detection, entity_id: str | None = None) -> None:
         row = det.model_dump(exclude={"bbox"})
@@ -223,6 +244,12 @@ class Index:
         blob = data["emb"]
         data["emb"] = list(struct.unpack(f"<{len(blob) // 4}f", blob)) if blob else None
         return Entity(**data)
+
+    def telemetry_at(self, ts) -> TelemetryPacket | None:
+        """The last packet at or before ts."""
+        sql = "SELECT packet FROM telemetry WHERE ts <= ? ORDER BY ts DESC LIMIT 1"
+        row = self.db.execute(sql, [_iso(ts)]).fetchone()
+        return TelemetryPacket.model_validate_json(row["packet"]) if row else None
 
     def query_alerts(self, start=None, end=None) -> list[Alert]:
         where, params = _time_filter("ts", start, end)

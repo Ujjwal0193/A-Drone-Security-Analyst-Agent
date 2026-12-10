@@ -654,7 +654,7 @@ PROMPTS.md
 
 ### 10.2 Schedule
 
-The deadline is **Thu 11 Dec 2026, 19:30 IST**. The single source of truth for the schedule (time-boxed sessions S1–S10) is `SESSIONS.md`. Cuts made in advance because of the deadline: no property map, no semantic search (FTS5 + aliases + agent instead), 15 generated scenarios, ~6-page report.
+The deadline is **Fri 11 Dec 2026, 19:30 IST**. The single source of truth for the schedule (time-boxed sessions S1–S10) is `SESSIONS.md`. Cuts made in advance because of the deadline: no property map, no semantic search (FTS5 + aliases + agent instead), 15 generated scenarios, ~6-page report.
 
 **Report as you go:** after each block, add a few paragraphs plus screenshots to the matching report section, and log the prompts in `PROMPTS.md`.
 

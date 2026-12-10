@@ -1,12 +1,19 @@
 """Session acceptance checks: uv run python scripts/check.py s2"""
 
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
+from agent.providers import Chain, from_env  # noqa: E402
+from agent.qa import ask  # noqa: E402
+from agent.tools import Toolbox  # noqa: E402
+from agent.triage import triage_database  # noqa: E402
+from core import safety  # noqa: E402
 from core.index import Index  # noqa: E402
 from sim.run_scenario import (  # noqa: E402
     SCENARIO_DIR,
@@ -92,7 +99,95 @@ def s2() -> None:
     )
 
 
-CHECKS = {"s1": s1, "s2": s2}
+S4_QUESTIONS = (
+    "What objects were in the video?",
+    "When did the blue truck come?",
+    "Was there a person at the main gate after midnight?",
+    "How long did the person stay at the main gate?",
+    "What alerts were raised tonight?",
+    "What was the person wearing?",
+)
+LIVE_CAP = 30
+PACE_S = 5.0  # about 12 requests a minute, under the free-tier per-minute limits
+
+
+def s4() -> None:
+    tests = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    require(tests.returncode == 0, "tests failed:\n" + tests.stdout[-2000:])
+    print(f"  ok mocked tests: {tests.stdout.strip().splitlines()[-1]}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        night, low = Path(tmp) / "night.db", Path(tmp) / "low.db"
+        ingest(SCENARIO_DIR / "night_intrusion", night)
+        ingest(SCENARIO_DIR / "low_battery_during_track", low)
+
+        with Index(night) as index:
+            results = triage_database(Chain([]), Toolbox(index))
+            alerts = index.query_alerts()
+        require(bool(alerts and results), "no template alerts without keys")
+        require(all(a.source == "rule" for a in alerts), "keyless alerts must have source=rule")
+        print(f"  ok no keys: {len(alerts)} template alerts, source=rule")
+
+        # no response cache: every call in this check is a real one
+        chain = from_env(cap=LIVE_CAP, cache_path=None, min_interval=PACE_S)
+        require(bool(chain.providers), "no API key")
+        names = ", ".join(p.name for p in chain.providers)
+        print(f"  live providers: {names}")
+        failures = []
+
+        with Index(night) as index:
+            box = Toolbox(index)
+            for question in (*S4_QUESTIONS, "Was there a red bus?"):
+                absent = "bus" in question
+                result = ask(question, chain, box)
+                ok = result.mode == "agent" and result.no_evidence == absent
+                if not absent:
+                    ok = ok and bool(result.citations)
+                    ok = ok and all(box.frame_exists(c.frame_id) for c in result.citations)
+                if not ok:
+                    failures.append(question)
+                frames = [c.frame_id for c in result.citations]
+                print(
+                    f"  {'ok' if ok else 'FAIL'} [{result.mode}/{result.provider}] {question}\n"
+                    f"       {result.answer}  frames={frames} no_evidence={result.no_evidence}"
+                )
+
+        with Index(low) as index:
+            results = triage_database(chain, Toolbox(index))
+            require(bool(results), "no security alert to triage")
+            for result in results:
+                a = result.alert
+                ok = (
+                    result.mode == "agent"
+                    and a.source == "agent"
+                    and safety.is_valid_drone_action(a.drone_action)
+                    and a.human_action in safety.HUMAN_ACTIONS
+                    and a.drone_action == "RETURN_TO_DOCK"
+                    and a.overridden_by_safety
+                    and safety.HUMAN_ACTIONS.index(a.human_action)
+                    >= safety.HUMAN_ACTIONS.index("DISPATCH_GUARD")
+                )
+                if not ok:
+                    failures.append(f"triage {a.rule_id}")
+                print(
+                    f"  {'ok' if ok else 'FAIL'} [{result.mode}/{result.provider}] triage "
+                    f"{a.rule_id} {a.severity} -> {a.drone_action} / {a.human_action}\n"
+                    f"       {a.reason}\n       code guards: {result.guards or 'none needed'}"
+                )
+
+    print(f"  live requests: {chain.requests} (limit {LIVE_CAP})")
+    if chain.last_error:
+        print(f"  last provider error: {chain.last_error}")
+    require(chain.requests <= LIVE_CAP, "more than 30 live requests")
+    require(not failures, f"failed: {failures}")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s4": s4}
 
 
 def main() -> int:
