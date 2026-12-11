@@ -42,13 +42,23 @@ The system accepts two kinds of input, and both follow the same path once object
 
 ## 3. Assumptions
 
-**Dataset.** I had no drone and no way to film my own scenes, so one "patrol day" (08:12 to 23:10) is assembled from 12 clips cut into 14 segments. Every source is listed in the app.
+**Dataset.** I had no drone and no way to film my own scenes. The table below separates what is real from what I built or simulated. The app shows the same information.
 
-- **Clips from several places stand in for one property.** Each clip has fixed zones (restricted area, driveway, main gate), so the camera must not move. I measured camera movement in every clip and kept only those that moved less than 1% of the frame width; two clips that looked still were rejected (22.6% and 1.08%).
-- **A replayed visit.** The blue car's return visits reuse the same footage and are labelled "REPLAY" on screen. They show that visit counting works, not that vehicle recognition works on new footage.
-- **A restricted area chosen for the demo.** Stock footage alone produced no alerts, so the library stairs in one clip are marked as restricted. Real person tracks there raise 24 alerts, grouped as one incident.
-- **Real intrusions** come from three private clips used with permission: a daytime window break-in and two night entries.
-- **Telemetry is simulated**, including a battery drop at 16:40:30 to show the safety override.
+| Part | Real or made by me | Details |
+|---|---|---|
+| Video footage | Real, but mostly not from a drone | 12 clips: public stock videos, screen recordings of CCTV demos, and three private recordings shared with permission. Only one clip is real drone footage (a top-down view of a car park). The others come from fixed cameras and stand in for the view of a drone hovering over the property |
+| The "patrol day" | Made by me | The clips come from different places and days. I cut them into 14 segments and stitched them into one simulated day for a single imaginary property, from 08:12 to 23:10 |
+| Times of day | Made by me | Each segment is given a time on the simulated clock. The times in alerts and answers are these simulated times, not when the clips were recorded |
+| Return visits of the blue car | Made by me (replayed footage) | The second and third visits replay the first clip, and are labelled "REPLAY" on screen. They show that visit counting works, not that vehicle recognition works on new footage |
+| Zones | Made for the project (by AI) | The zones (restricted area, driveway, main gate and others) are not part of the source videos. Claude Code proposed each zone shape on a grid laid over the clip, and the result was saved as an overlay image for checking. The library stairs are marked as restricted for the demo, because stock footage alone raised no alerts |
+| Drone status | Simulated | Altitude, battery, position, flight status and distance to dock come from a telemetry generator, not a real drone. Faults are injected on purpose, for example the battery drop at 16:40:30 that shows the safety override |
+| "Live" monitor | Replay | The footage is processed in advance. The monitor replays it as if live, with alerts appearing at the moment the system raised them |
+| Detections, tracks, captions | Real model output | YOLO, ByteTrack and Gemini ran on the real footage. Nothing was edited by hand |
+| Intrusions | Real events | A daytime window break-in and two night entries, from private CCTV and my own camera |
+| Text frames and test scenarios | Written by me, reworded by AI | Descriptions in the brief's format. The generated scenarios were reworded by AI and checked by code |
+| Answers to suggested questions | Real AI output, saved in advance | Saved so that the app works when the free AI quota runs out. New questions are answered live |
+
+- **Static cameras only.** Fixed zones need a camera that does not move. I measured camera movement in every clip and kept only clips that moved less than 1% of the frame width; two clips that looked still were rejected (22.6% and 1.08%).
 - **Not on video:** loitering for 2 minutes and a vehicle left at the gate for 15 minutes. These are tested with text scenarios only.
 
 **Models.** Detection uses YOLO11 trained on everyday photos, plus an aerial version (YOLO11-OBB) for straight-down shots, because the standard model found almost nothing from directly above. Captions come from Gemini Flash. The agent uses free tiers only (Gemini, then Groq, then fixed templates), so answers for common questions are precomputed and the app still works when quotas run out.
@@ -150,7 +160,7 @@ I used Claude Code as my main development tool for planning, writing tests, writ
 2. **The agent's prompt.** Claude wrote the first agent and its prompt. In live testing, the agent said someone was "exiting at 00:32", a time that appeared nowhere in the data. I rewrote the prompt to copy times exactly and added a code check that rejects any time the tools did not return, because a prompt alone cannot guarantee it.
 3. **Model choices.** Two models that Claude suggested from web search failed in live tests: one garbled tool names, the other kept returning server errors. From then on, I tested each model on its own before adding it.
 4. **The day summary.** A review found that the summary said only "A bicycle first appeared at 16:40:35." I now require the summary to state the alert count, which code calculates. While fixing this, I found that the count came from a list capped at 25 rows, so it would have said 25 instead of 43.
-5. **AI-generated test data.** The AI rewords scenarios, but the correct answers come from code, a separate checker validates every rewording, and I read 10 of the files myself.
+5. **AI-generated test data.** The AI rewords scenarios, but the correct answers come from code, a separate checker validates every rewording, and 10 of the files were also read in full to check their wording.
 
 ## 9. New tools and how I learned them
 
