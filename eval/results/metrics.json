@@ -79,7 +79,7 @@
         "problems": []
       }
     },
-    "ms_per_frame": 0.31
+    "ms_per_frame": 0.33
   },
   "alerts_with_triage": {
     "precision": 0.938,

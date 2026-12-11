@@ -10,7 +10,7 @@
 | Q&A accuracy (present objects) | 0.8 | — |
 | "No evidence" rate, absent objects | 1.0 | ≥ 0.80 |
 | Rule-compiler accuracy | 0.933 (15 rules) | ≥ 0.80 |
-| Rule engine latency | 0.31 ms/frame | — |
+| Rule engine latency | 0.33 ms/frame | — |
 | Mean triage / answer / compile time | 0.0 s / 0.01 s / 0.0 s | — |
 | LLM requests (live, this run) | 0 | — |
 

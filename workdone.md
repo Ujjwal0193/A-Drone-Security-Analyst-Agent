@@ -1,20 +1,21 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S8 rule compiler + generated suite + eval harness ✅ (2026-12-11, 17:34–17:52 IST) · **Next session:** S9 report → type `Start session S9.` (Opus 5.5 · high)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 17:52 about 1 h 40 min are left for S9 (report, never cut), S10 and the user's recording.
+- **Last session:** S8 (cont.) review + summary fix + evaluator UI ✅ (2026-12-11, 17:57–18:27 IST) · **Next session:** S9 report → type `Start session S9.` (Opus 5.5 · high)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 18:27 about 1 h is left: S9 (report, never cut) first, then S10 (keep it minimal) and the user's recording.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ |
 
-- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (**reboot needed** after the S8 push) · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (**reboot needed** after push `cacb740`) · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - **Reboot the app** after the S8 push (`sim/`, `rules/` and the Rules page changed), then check the Rules page in incognito: compile "alert me when a bicycle is at the building entrance" → back-test → enable → run on a scenario.
+  - **Reboot the app** after `cacb740`, then check Start in incognito (5 numbers, AI summary, 3 output boxes, 9 cards; sidebar "How to use this page"). Rules page verified live on 93ec9ec.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
 - **For S9 (report):**
   - Eval numbers and failure analysis: `report/notes.md` § S8 and `eval/results/metrics.md`. Latency: use the first-run numbers (triage 4.6 s, Q&A 6.2 s, engine 0.33 ms/frame).
-  - Prompts: `PROMPTS.md` (compiler, paraphraser). Screenshots: `report/screenshots/` (predate s2/s13/s14 and the new Rules page).
+  - Prompts: `PROMPTS.md`. Screenshots: `report/screenshots/` (current UI, retaken 18:26). Feature spec text: About page (`app/views/about.py`).
+  - Review findings to cover: feature spec + architecture, the brief's output formats, the AI-generated component (compiler 0.93), emergencies, re-ID across visits, scaling (25%) — report/notes.md "Pre-S9 review".
 - **Key decisions:**
   - Free APIs only: Gemini 3.5 → Groq → template; local YOLO; Streamlit Community Cloud — plan §3
   - Video day: 14 segments from 12 clips, 08:12–23:10, 43 alerts — `data/day_manifest.yaml`
@@ -214,3 +215,19 @@
 - **Deviations from plan:** no whitelisted-person scenarios (the text pipeline can't express a known person); no hand-labelled detection spot-check; 15 scenarios (planned cut)
 - **Problems / open issues:** first harness run invalid (all providers rate-limited: compiler 0.067); fixed by retry. Remaining misses: triage HIGH→MED on the bicycle, Q&A "no evidence" for the low-battery time and the red SUV, rule "after 9pm" → 21:00–23:59. Latency for the report comes from the first (uncached) run: triage 4.6 s, Q&A 6.2 s. The app needs a reboot after the push.
 - **Next:** reboot the app, check the Rules page in incognito, then `Start session S9.` (report).
+
+### S8 (cont.): fresh-agent review, summary fix, evaluator UI (2026-12-11)
+- **Model used:** Opus 5.5 · high (17:57–18:27 IST); a read-only reviewer subagent checked the brief against the code
+- **Goal:** recheck the brief end to end, and make the deployed site easy for an evaluator to navigate before S9.
+- **Done:**
+  - Review: everything the brief asks the code to do is met. Gap fixed: the cached day summary was useless ("A bicycle first appeared…")
+  - `agent/summaries.py`: a summary must state the alert count (code-computed; one repair round, then the template); count from the uncapped total (`list_alerts()["total"]`; the rows cap at 25). `data/precomputed/answers.json`: new day summary, "43 alerts were raised …"
+  - `app/views/start.py`: evaluator guide: 5 live numbers, AI summary, the brief's 3 outputs in its exact formats (log line, alert line, "show all truck events"), 9 cards from the brief's "What we expect you to produce" list (plus the bonus items) → pages
+  - `app/common.py`: "How to use this page" sidebar guide on every page; `scenario_index()`
+  - `app/views/about.py`: Feature spec (value + 3 requirements), Architecture, live eval metrics; `app/Home.py` + `.streamlit/config.toml`: compact CSS, blue accent; plainer copy on monitor, scenarios, rules
+  - `report/screenshots/*` retaken; tests updated for the new headings plus a summary guard test
+- **Check:** `uv run pytest -q && check.py s7 && check.py s8` → PASS (506 passed; S7 PASS; S8 PASS)
+- **Decisions:** UI work capped at 18:50 to protect the report; minor LLM wording issues ("tonight" for daytime alerts; 365 cars = tracks) are disclosed in report/notes.md, not tuned
+- **Deviations from plan:** extra UI session not in SESSIONS.md (user's request); S9 starts ~18:30 instead of 15:00
+- **Problems / open issues:** the app needs a reboot after `cacb740`; ~1 h left for S9, S10 and the recording
+- **Next:** reboot the app, then `Start session S9.` and write the report first (never cut).
