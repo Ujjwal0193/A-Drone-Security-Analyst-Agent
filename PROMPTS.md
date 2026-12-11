@@ -151,3 +151,6 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > Have fixed all the above cases or we are leaving them as it is? / yes fix the parser bug and rerun the check
 - **Out:** fixed only the parser miss the eval found ("person identified as woman …" read as two people): identity phrases now merge mentions; 3 new tests plus a guard that "a man and a woman" stays two. Rule-only precision 0.941 → 1.0. The LLM-judgement misses (triage severity on a bicycle, 2 Q&A "no evidence", one rule window) are left and reported, not tuned away.
+
+> 1. Recheck everything by a fresh agent … 2. Make the web UI better: simple, optimized and professional, less white space and simple English
+- **Out:** a background reviewer agent (read-only) checked the brief against the code; meanwhile a 20-min UI pass (compact CSS, plainer copy, eval metrics on About). Acted on the review's top gap: the cached video summary got an alert-count guard; the capped count (25 vs 43) was caught while fixing it. Other review items went to the report notes.

@@ -10,6 +10,20 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 st.set_page_config(page_title="Drone Security Analyst", layout="wide")
+# compact, professional spacing on every page
+st.markdown(
+    """<style>
+    .block-container {padding-top: 3.4rem; padding-bottom: 1.5rem; max-width: 1400px;}
+    h1 {font-size: 1.75rem !important; padding: 0 0 .2rem 0 !important;}
+    h2 {font-size: 1.3rem !important; padding: .9rem 0 .15rem 0 !important;}
+    h3 {font-size: 1.15rem !important; padding: .8rem 0 .15rem 0 !important;}
+    [data-testid="stVerticalBlock"] {gap: .55rem;}
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {margin-bottom: .2rem;}
+    [data-testid="stSidebarNav"] {padding-top: .5rem;}
+    [data-testid="stMetricValue"] {font-size: 1.4rem;}
+    </style>""",
+    unsafe_allow_html=True,
+)
 st.navigation(
     [
         st.Page("views/start.py", title="Start here", icon=":material/waving_hand:", default=True),

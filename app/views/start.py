@@ -4,41 +4,42 @@ from app import common
 
 common.header("Drone Security Analyst Agent")
 st.markdown(
-    "A docked drone patrols a property. This agent watches what its camera sees, "
-    "**logs every object with a time and a place**, raises **alerts with a recommended drone "
-    "action and a human action**, and **answers questions** about the day, citing the frames "
-    "behind each answer."
+    "A drone patrols a property. This agent **logs every object it sees, with time and place**, "
+    "**raises alerts with a drone action and a human action**, and **answers questions** about "
+    "the day, showing the frames behind each answer."
 )
 
-st.subheader("30-second tour")
-tour = st.columns(4)
+st.subheader("Quick tour")
+tour = st.columns(5)
 common.link("views/monitor.py", "1. Watch the day", ":material/sensors:", where=tour[0])
-tour[0].caption("Replay the patrol: clips, alerts as they are raised, drone telemetry.")
-common.link("views/timeline.py", "2. Search it", ":material/search:", where=tour[1])
-tour[1].caption('Filter or type "truck" to find frames; open one for its details.')
-common.link("views/ask.py", "3. Ask the agent", ":material/chat:", where=tour[2])
-tour[2].caption("Plain-English questions; open Tool calls to see what it looked up.")
-common.link("views/scenarios.py", "4. Test it yourself", ":material/science:", where=tour[3])
-tour[3].caption("Run a scripted night, or paste your own scenario.")
+tour[0].caption("Video, alerts and drone telemetry on one clock.")
+common.link("views/timeline.py", "2. Search", ":material/search:", where=tour[1])
+tour[1].caption('Type "truck" to find frames.')
+common.link("views/ask.py", "3. Ask", ":material/chat:", where=tour[2])
+tour[2].caption("Questions in plain English, with cited frames.")
+common.link("views/scenarios.py", "4. Test", ":material/science:", where=tour[3])
+tour[3].caption("Run a scripted night, or paste your own.")
+common.link("views/rule_book.py", "5. Add a rule", ":material/rule:", where=tour[4])
+tour[4].caption("Write a rule in English; see where it would have fired.")
 
-st.subheader("What is real and what is simulated")
-st.markdown(
-    "- **Real:** the video clips, the object detection and tracking (YOLO, run offline), "
-    "the frame captions, vehicle re-identification, the rules, the safety guard and the agent.\n"
-    "- **Simulated:** the *property* is a composite of 9 clips filmed in different places; the "
-    "*clock* places them on one day (08:12 to 20:30); the *drone telemetry* is generated, "
-    "including a scripted battery drop at 16:40:30; segments **s9** and **s12** replay **s1** "
-    "to show return visits (disclosed on the page).\n"
-    "- **Text scenarios:** 8 scripted nights and days written as camera descriptions, used for "
-    "night alerts and loitering, which no clip shows."
-)
-
-st.subheader("Highlights to look for")
-st.markdown(
-    "- **16:40, library stairs (s8):** the stairs are a restricted area. People on them raise "
-    "alerts; when the battery drops, the **safety override** sends the drone home instead.\n"
-    "- **20:30, driveway (s12):** the blue car comes back for a third visit: a repeat-vehicle "
-    "alert.\n"
-    "- **Without API keys** the app still works: rules raise the alerts, and answers come from "
-    "a cache or from templates."
-)
+left, right = st.columns(2)
+with left:
+    st.subheader("Real vs simulated")
+    st.markdown(
+        "- **Real:** video clips, object detection and tracking (YOLO), captions, vehicle "
+        "re-identification, rules, safety guard, agent.\n"
+        "- **Simulated:** one property built from 12 clips; one clock (08:12 to 23:10); drone "
+        "telemetry, with a battery drop at 16:40:30. Segments s9 and s12 replay s1 to show "
+        "return visits.\n"
+        "- **Text scenarios:** scripted days and nights written as camera descriptions."
+    )
+with right:
+    st.subheader("What to look for")
+    st.markdown(
+        "- **16:40, library stairs (s8):** a restricted area. When the battery drops, the "
+        "**safety override** sends the drone home instead of tracking.\n"
+        "- **20:30, driveway (s12):** the blue car's third visit raises a repeat-vehicle alert.\n"
+        "- **22:39, main gate (s13):** a person at night.\n"
+        "- **No API keys?** It still works: rules raise alerts; answers come from a cache or "
+        "templates."
+    )

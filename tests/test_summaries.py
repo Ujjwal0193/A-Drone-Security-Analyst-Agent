@@ -22,7 +22,7 @@ def test_template_shift_report_lists_alerts(scenario):
 def test_model_summary_drops_invented_citations(scenario):
     _, box = scenario("night_intrusion")
     reply = say(
-        {"text": "A truck and a person.", "citations": [{"frame_id": 1}, {"frame_id": 900}]}
+        {"text": "A truck and a person; 2 alerts.", "citations": [{"frame_id": 1}, {"frame_id": 900}]}
     )
     result = video_summary(Chain([FakeProvider(reply)]), box)
     assert result.mode == "agent" and [c.frame_id for c in result.citations] == [1]
@@ -38,3 +38,13 @@ def test_parser_fallback_only_sees_unquoted_text():
 
 def test_parser_fallback_survives_an_outage():
     assert parse_description("a shape by the gate", fallback=llm_parser(Chain([]))) == []
+
+
+def test_a_summary_that_skips_the_alert_count_is_repaired_then_templated(scenario):
+    _, box = scenario("night_intrusion")
+    vague = say({"text": "A truck first appeared at 23:58.", "citations": [{"frame_id": 1}]})
+    result = video_summary(Chain([FakeProvider(vague, vague)]), box)
+    assert result.mode == "template" and "2 alerts" in result.text
+    fixed = say({"text": "A truck, then a person; 2 alerts raised.", "citations": []})
+    result = video_summary(Chain([FakeProvider(vague, fixed)]), box)
+    assert result.mode == "agent" and "2 alerts" in result.text

@@ -94,10 +94,9 @@ def built_in() -> None:
 
 def paste_your_own() -> None:
     st.markdown(
-        "One line per camera frame: a time, then what the camera sees. Times after midnight "
-        "roll into the next day. Write a line every few seconds, as a camera samples: a gap of "
-        "5 s or more counts as a lost video feed. An optional first line `zone: <zone>` sets "
-        f"where the camera points. At most {pasted.MAX_LINES} lines."
+        "One line per frame: a time, then what the camera sees. Write a line every few "
+        "seconds (a gap of 5 s or more counts as a lost video feed). Optional first line: "
+        f"`zone: <zone>`. At most {pasted.MAX_LINES} lines."
     )
     st.caption("Zones: " + ", ".join(pasted.load_property_map()["zones"]))
     text = st.text_area("Your scenario", EXAMPLE, height=200, key="pasted")
@@ -128,8 +127,8 @@ def paste_your_own() -> None:
 
 common.header("Scenario runner")
 st.caption(
-    "Scenarios are written as camera descriptions plus drone telemetry, and run live through "
-    "the same pipeline as the video: events, rules, safety guard."
+    "Camera descriptions plus drone telemetry, run live through the same pipeline as the "
+    "video: events, rules, safety guard."
 )
 source = st.radio(
     "Source", ["Built-in scenario", "Paste your own"], key="scenario_source", horizontal=True

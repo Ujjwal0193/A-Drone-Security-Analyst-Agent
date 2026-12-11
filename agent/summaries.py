@@ -1,5 +1,6 @@
 """One-sentence video summary and shift report. Code computes the facts; the LLM only phrases."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel
@@ -29,7 +30,8 @@ def facts(toolbox: Toolbox) -> dict:
         "to": span[1] if span else None,
         "objects": toolbox.count_objects()["classes"],
         "entities": [dict(row) for row in entities],
-        "alerts": toolbox.list_alerts()["rows"],
+        "alerts": (alerts := toolbox.list_alerts())["rows"],
+        "alert_total": alerts["total"],  # rows are capped; the total is not
         "safety_events": toolbox.query_events(type="SAFETY")["rows"],
     }
 
@@ -53,7 +55,7 @@ def _video_template(data: dict) -> str:
         return "Nothing has been recorded."
     return (
         f"Between {data['from'][11:16]} and {data['to'][11:16]} the drone saw {_objects(data)}, "
-        f"with {_plural(len(data['alerts']), 'alert')} raised."
+        f"with {_plural(data['alert_total'], 'alert')} raised."
     )
 
 
@@ -64,7 +66,7 @@ def _shift_template(data: dict) -> str:
     lines = [
         f"Shift {data['from'][:16]} to {data['to'][:16]}: saw {_objects(data)}.",
         f"Unknown: {', '.join(unknown) or 'none'}.",
-        f"Alerts: {len(data['alerts'])}.",
+        f"Alerts: {data['alert_total']}.",
     ]
     lines += [
         f"- {a['ts'][11:16]} [{a['severity']}] {a['message']} Frames {a['evidence_frames']}."
@@ -73,11 +75,25 @@ def _shift_template(data: dict) -> str:
     return "\n".join(lines)
 
 
+def _states_alerts(data: dict):
+    """A summary must say how many alerts were raised (the number is computed by code)."""
+    count = data["alert_total"]
+
+    def check(value: Summary) -> str | None:
+        if re.search(rf"\b{count}\b[^.]*\balerts?\b", value.text.lower()):
+            return None
+        return f"state the number of alerts raised, which is {count} (write the digits)"
+
+    return check
+
+
 def _summarise(kind: str, template, chain: Chain, toolbox: Toolbox) -> SummaryResult:
     data = facts(toolbox)
     known = dict(toolbox.seen_frames)
     try:
-        outcome = loop.run(chain, SUMMARY_SYSTEM, summary_request(kind, data), Summary)
+        outcome = loop.run(
+            chain, SUMMARY_SYSTEM, summary_request(kind, data), Summary, check=_states_alerts(data)
+        )
     except (NoProvider, loop.AgentError):
         firsts = [Citation(frame_id=i["first"]["frame_id"]) for i in data["objects"].values()]
         alerts = [Citation(frame_id=f) for a in data["alerts"] for f in a["evidence_frames"]]

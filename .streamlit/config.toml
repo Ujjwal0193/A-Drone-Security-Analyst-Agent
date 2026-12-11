@@ -1,3 +1,7 @@
 [server]
 # the live monitor plays the annotated clips from app/static/clips
 enableStaticServing = true
+
+[theme]
+primaryColor = "#2563eb"
+font = "sans serif"

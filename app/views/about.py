@@ -1,3 +1,5 @@
+import json
+
 import streamlit as st
 
 from app import common
@@ -5,14 +7,8 @@ from core.manifest import load_manifest
 
 common.header("About and evaluation")
 st.markdown(
-    "A docked drone patrols a property. This agent reads its camera descriptions and "
-    "telemetry, logs what it sees, raises alerts with a recommended drone action, and "
-    "answers questions about the recording with the frames that back each answer."
-)
-st.markdown(
-    "**Try it**\n"
-    "1. **Scenario runner:** run a scripted night or day and see the events and alerts.\n"
-    "2. **Ask the agent:** question a recording and open *Tool calls* to see what it looked up."
+    "The agent reads camera frames and drone telemetry, logs what it sees, raises alerts with "
+    "a recommended action, and answers questions with the frames that back each answer."
 )
 st.subheader("How it works")
 st.graphviz_chart(
@@ -55,9 +51,24 @@ with st.expander("Video sources and licences"):
     st.markdown((common.DATA / "SOURCES.md").read_text())
 
 st.subheader("Evaluation")
+metrics_path = common.ROOT / "eval" / "results" / "metrics.json"
+if metrics_path.exists():
+    m = json.loads(metrics_path.read_text())
+    a, qa, comp = m["alerts_rules_only"], m["qa"], m["compiler"]
+    cols = st.columns(4)
+    cols[0].metric("Alert precision", f"{a['precision']:.2f}")
+    cols[1].metric("Alert recall", f"{a['recall']:.2f}")
+    cols[2].metric("'No evidence' on absent objects", f"{qa['no_evidence_rate_absent']:.2f}")
+    cols[3].metric("Rule compiler accuracy", f"{comp['accuracy']:.2f}")
+    st.caption(
+        f"On {a['scenarios']} generated scenarios we did not write by hand: code picks the "
+        "incidents and the expected alerts, an LLM only rewords the descriptions, and a "
+        f"validator rejects any change of fact. Q&A: {qa['n']} questions on the video day. "
+        f"Rule compiler: {comp['n']} plain-English rules."
+    )
 st.markdown(
-    "- Deterministic tests (pytest, LLM mocked) cover the parser, events, rules, safety guard, "
-    "index, agent tools and every page of this app.\n"
+    "- 500+ tests (pytest, LLM mocked) cover the parser, events, rules, safety guard, index, "
+    "agent tools and every page.\n"
     "- Each text scenario is checked against its expected alerts on the Scenario runner page.\n"
     "- Vehicle re-identification threshold: chosen by a sweep, above every known-different pair."
 )

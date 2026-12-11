@@ -38,9 +38,8 @@ data = load_player(triage_key())
 start = player.start_at(data, st.query_params.get("t"))
 
 st.caption(
-    "The patrol day replayed as if live. Press play, drag the bar, or jump to a segment: the "
-    "clock, telemetry and alerts follow the video. Alerts appear when the system raised them. "
-    "Gaps between segments are skipped."
+    "The patrol day, replayed as if live. Press play, drag the bar or jump to a segment: "
+    "clock, telemetry and alerts follow the video. Gaps between segments are skipped."
 )
 page = (
     TEMPLATE.read_text()

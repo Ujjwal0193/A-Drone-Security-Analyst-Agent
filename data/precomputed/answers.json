@@ -1002,13 +1002,8 @@
  },
  "summary": {
   "video_day": {
-   "text": "A bicycle first appeared at 16:40:35 in frame 1863.",
-   "citations": [
-    {
-     "frame_id": 1863,
-     "ts": "2026-12-10T16:40:35"
-    }
-   ],
+   "text": "Across the monitoring period, 43 alerts were raised regarding restricted zone entries, repeat vehicles, and night persons, alongside a low-battery event.",
+   "citations": [],
    "mode": "agent",
    "provider": "gemini:gemini-3.5-flash-lite"
   }

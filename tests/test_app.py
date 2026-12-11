@@ -69,8 +69,8 @@ def test_missing_keys_show_the_degraded_badge(page):
 
 def test_the_start_page_explains_real_vs_simulated():
     headings = [h.value for h in run_page("views/start.py").subheader]
-    assert "What is real and what is simulated" in headings
-    assert "30-second tour" in headings
+    assert "Real vs simulated" in headings
+    assert "Quick tour" in headings
 
 
 def test_rules_page_lists_the_twelve_builtin_rules():

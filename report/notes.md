@@ -143,3 +143,8 @@ Latency: rule engine 0.33 ms per frame. First live run (uncached): triage 4.6 s 
 Not measured (time): whitelisted people at night (the text pipeline has no way to say "known person"), a detection spot-check on hand-labelled frames, and 40 scenarios (we built 15, a planned cut).
 
 Rule compiler: owner rules can't be CRITICAL or use actions outside the vocabulary (pydantic and code checks, one repair round, then refusal). At most 10 per session. Each rule is shown back in plain words, back-tested on the video day ("would have fired N times") and can be run on any text scenario through the real engine (`ingest(..., extra_rules=...)`).
+
+## Pre-S9 review (fresh agent) and UI pass
+- A fresh reviewer agent checked the brief against the code. It found the cached one-line video summary was useless ("A bicycle first appeared at 16:40:35"), which misses the summary bonus. Fix: a code guard; the summary must state the alert count (computed by code), else one repair round, then the factual template. While fixing it we found the count itself came from a tool list capped at 25 rows, so it would have said 25, not 43. New summary: "43 alerts were raised regarding restricted zone entries, repeat vehicles, and night persons, alongside a low-battery event."
+- Known LLM wording limits disclosed, not tuned: a cached answer calls 14:02 and 15:00 alerts "tonight"; object counts on the day are tracks (365 cars), not distinct vehicles, because only vehicles are re-identified and tracks split across clips.
+- UI: compact spacing, plainer copy, a 5-step tour (including Add a rule), live eval metrics on the About page, and fixed stale facts on Start (12 clips, 08:12–23:10).

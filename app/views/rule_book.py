@@ -12,8 +12,7 @@ from sim.run_scenario import SCENARIO_DIR, ingest
 common.header("Rules")
 st.markdown(
     "Every event is checked against these rules. **Security** rules watch objects; **safety** "
-    "rules watch the drone, and they win: a security action that would keep a drone with a low "
-    "battery in the air is replaced with *return to dock*."
+    "rules watch the drone and always win (low battery means *return to dock*)."
 )
 st.dataframe(
     [
@@ -37,10 +36,9 @@ st.caption(
 
 st.subheader("Write your own rule")
 st.markdown(
-    "Type a rule in plain English. An AI model fills in a rule form; code checks every field "
-    "against the known objects, places and actions, and shows the rule back to you before you "
-    f"enable it. Owner rules can't be CRITICAL and last for this session only (at most "
-    f"{MAX_OWNER_RULES})."
+    "Type a rule in plain English. AI fills in a rule form, code checks every field, and you "
+    f"see the rule and its back-test before enabling it. Rules last for this session (max "
+    f"{MAX_OWNER_RULES}) and can't be CRITICAL."
 )
 owner = st.session_state.setdefault("owner_rules", [])
 text = st.text_input(
