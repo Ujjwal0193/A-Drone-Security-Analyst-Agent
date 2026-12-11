@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#0e1117; --card:#1a1c24; --line:#31333f; --text:#fafafa; --muted:#a3a8b8; --accent:#ff4b4b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:transparent; color:var(--text); font-family:"Source Sans Pro","Source Sans 3",system-ui,sans-serif; font-size:15px; }
+  .wrap { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button, select { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.play { background:var(--accent); border-color:var(--accent); min-width:110px; font-weight:600; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .pill { border-radius:999px; padding:3px 11px; font-size:13px; }
+  .pill.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .scrub { display:flex; align-items:center; gap:10px; margin:4px 0 12px; }
+  .scrub input { flex:1; accent-color:var(--accent); }
+  .scrub span { color:var(--muted); font-variant-numeric:tabular-nums; min-width:92px; text-align:right; font-size:13px; }
+  .grid { display:grid; grid-template-columns:3fr 2fr; gap:18px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .label { font-weight:600; margin-bottom:6px; }
+  video { width:100%; border-radius:8px; background:#000; display:block; cursor:pointer; }
+  .note { color:var(--muted); font-size:13px; margin-top:6px; }
+  .clock { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .state { color:var(--muted); font-size:13px; margin-left:8px; font-weight:400; }
+  .tele { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0 14px; }
+  .tele div { background:var(--card); border-radius:8px; padding:8px 10px; }
+  .tele small { color:var(--muted); display:block; font-size:12px; }
+  .tele b { font-size:22px; font-variant-numeric:tabular-nums; }
+  .tele b.low { color:var(--accent); }
+  #feed { max-height:400px; overflow:auto; padding-right:4px; }
+  #feed h4 { margin:0 0 8px; font-size:18px; }
+  .info { background:#172d43; color:#c7e2ff; border-radius:8px; padding:12px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  summary { padding:9px 12px; cursor:pointer; }
+  .alert { border-top:1px solid var(--line); padding:6px 12px; }
+  .alert p { margin:4px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .chip { display:inline-block; border-radius:6px; padding:1px 7px; font-size:12px; margin-right:4px; }
+  .chip.blue { background:#1c3a5e; color:#9cc7ff; } .chip.violet { background:#3b2a5e; color:#cdb6ff; }
+  .chip.red { background:#5e1c1c; color:#ffb0b0; }
+  .sev.red { color:#ff6b6b; } .sev.orange { color:#ffa94d; } .sev.yellow { color:#ffd43b; } .sev.gray { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <button id="play" class="play">&#9654; Play</button>
+    <label>Speed <select id="speed"><option>1</option><option>2</option><option>4</option><option>8</option></select>&times;</label>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div class="scrub"><input id="scrub" type="range" min="0" step="0.5" aria-label="Replay position"><span id="pos"></span></div>
+  <div class="grid">
+    <div>
+      <div class="label" id="label"></div>
+      <video id="video" muted playsinline preload="auto"></video>
+      <div class="note" id="note"></div>
+    </div>
+    <div>
+      <div class="clock"><span id="clock">--:--:--</span><span class="state" id="state">paused</span></div>
+      <div class="tele">
+        <div><small>Altitude (m)</small><b id="alt">-</b></div>
+        <div><small>Battery (%)</small><b id="battery">-</b></div>
+        <div><small>Status</small><b id="status">-</b></div>
+        <div><small>To dock (m)</small><b id="dock">-</b></div>
+      </div>
+      <div id="feed"></div>
+    </div>
+  </div>
+</div>
+<script>
+const D = __DATA__;
+const START = __START__;
+const $ = (id) => document.getElementById(id);
+const video = $("video"), segs = D.segments;
+let seg = -1, playing = false, feedIdx = -1, firstFeed = true;
+const opened = new Map();  // incident id -> open, as the visitor left it
+
+function segAt(t) {
+  let i = 0;
+  while (i + 1 < segs.length && segs[i + 1].offset <= t) i++;
+  return i;
+}
+function latest(rows, t) {  // index of the last row with row.t <= t
+  let lo = 0, hi = rows.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (rows[mid].t <= t) lo = mid + 1; else hi = mid; }
+  return lo - 1;
+}
+function hms(s) { const d = new Date(Math.round(s) * 1000); return d.toISOString().substr(11, 8); }
+function clockAt(i, local) {
+  const [h, m, s] = segs[i].start.split(":").map(Number);
+  return hms(h * 3600 + m * 60 + s + local);
+}
+function now() { return seg < 0 ? START : segs[seg].offset + Math.min(video.currentTime, segs[seg].seconds); }
+
+function seek(t, keepPlaying) {
+  t = Math.min(Math.max(t, 0), D.total);
+  const i = segAt(t), local = Math.min(t - segs[i].offset, segs[i].seconds);
+  if (i !== seg) {
+    seg = i;
+    video.src = segs[i].src;
+    video.addEventListener("loadedmetadata", () => {
+      video.currentTime = local;
+      video.playbackRate = Number($("speed").value);
+      if (keepPlaying) video.play().catch(() => setPlaying(false));
+    }, { once: true });
+    $("label").textContent = `${segs[i].id} · ${segs[i].start.slice(0, 5)} · ${segs[i].label}`;
+    $("note").textContent = segs[i].note ? `Note: ${segs[i].note}` : "";
+    document.querySelectorAll(".pill").forEach((p, j) => p.classList.toggle("on", j === i));
+  } else {
+    video.currentTime = local;
+  }
+  render(t);
+}
+function setPlaying(on) {
+  playing = on;
+  $("play").innerHTML = on ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  $("state").textContent = on ? `playing at ${$("speed").value}×` : "paused";
+  if (on) {
+    if (now() >= D.total - 0.05) seek(0, true);
+    video.playbackRate = Number($("speed").value);
+    video.play().catch(() => setPlaying(false));
+  } else {
+    video.pause();
+  }
+}
+function next() {  // the clip ran out: carry on with the next segment, as if live
+  if (seg + 1 < segs.length) seek(segs[seg + 1].offset, playing);
+  else { seek(D.total, false); setPlaying(false); }
+}
+
+function render(t) {
+  $("clock").textContent = clockAt(seg, t - segs[seg].offset);
+  if (document.activeElement !== $("scrub")) $("scrub").value = t;
+  $("pos").textContent = `${t.toFixed(0)} / ${D.total} s`;
+  const k = latest(D.telemetry, t);
+  if (k >= 0) {
+    const p = D.telemetry[k];
+    $("alt").textContent = p.alt; $("battery").textContent = p.battery;
+    $("battery").classList.toggle("low", p.battery < 20);
+    $("status").textContent = p.status; $("dock").textContent = p.dock;
+  }
+  const f = Math.max(latest(D.feeds, t), 0);
+  if (f !== feedIdx) {
+    feedIdx = f;
+    $("feed").innerHTML = D.feeds[f].html;
+    $("feed").querySelectorAll("details").forEach((d, j) => {
+      const id = d.dataset.incident;
+      d.open = opened.has(id) ? opened.get(id) : j === 0;
+      d.addEventListener("toggle", () => opened.set(id, d.open));
+    });
+  }
+}
+function tick() {
+  if (seg >= 0) {
+    if (playing && (video.ended || video.currentTime >= segs[seg].seconds)) next();
+    render(now());
+  }
+  requestAnimationFrame(tick);
+}
+
+segs.forEach((s) => {
+  const b = document.createElement("button");
+  b.className = "pill"; b.textContent = `${s.id} · ${s.start.slice(0, 5)}`;
+  b.onclick = () => seek(s.offset, playing);
+  $("pills").appendChild(b);
+});
+$("scrub").max = D.total;
+$("scrub").addEventListener("input", (e) => seek(Number(e.target.value), playing));
+$("scrub").addEventListener("change", (e) => e.target.blur());
+$("play").onclick = () => setPlaying(!playing);
+video.onclick = () => setPlaying(!playing);
+video.addEventListener("ended", () => { if (playing) next(); });
+$("speed").onchange = () => { video.playbackRate = Number($("speed").value); if (playing) setPlaying(true); };
+seek(START, false);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

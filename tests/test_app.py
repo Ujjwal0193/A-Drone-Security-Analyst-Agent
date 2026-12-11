@@ -160,43 +160,6 @@ def test_secrets_reach_the_environment(monkeypatch):
     assert "OTHER" not in os.environ
 
 
-def _monitor_at(hhmmss: str) -> AppTest:
-    from datetime import datetime
-
-    from app import replay
-
-    with common.day_index() as index:
-        spans = replay.spans(index.segments())
-    t = replay.playhead_of(spans, datetime.fromisoformat(f"2026-12-10T{hhmmss}"))
-    return run_page("views/monitor.py", monitor_t=t)
-
-
-def test_monitor_at_16_40_45_shows_the_stairs_incident_and_the_override():
-    at = _monitor_at("16:40:45")
-    assert not at.exception
-    text = texts(at)
-    assert "restricted area" in text
-    assert "Safety override" in text
-
-
-def test_monitor_before_the_battery_drop_shows_no_override():
-    at = _monitor_at("16:40:20")
-    assert not at.exception
-    assert "restricted area" in texts(at)
-    assert "Safety override" not in texts(at)
-
-
-def test_monitor_at_the_start_has_no_alerts():
-    at = _monitor_at("08:12:00")
-    assert "No alerts yet" in texts(at)
-
-
-def test_monitor_telemetry_strip_shows_battery():
-    at = _monitor_at("16:40:45")
-    battery = next(m for m in at.metric if m.label == "Battery (%)")
-    assert float(battery.value) < 20
-
-
 def _truck_frame() -> int:
     with common.day_index() as index:
         return index.search("truck")[0]["frame_id"]
@@ -271,23 +234,6 @@ def test_video_day_is_the_default_recording_on_ask():
     assert at.selectbox(key="recording").value == "video_day"
 
 
-def test_monitor_shows_the_cached_agent_triage_of_an_alert(tmp_path, monkeypatch):
-    from agent.triage import TriageResult
-    from app import cache
-
-    with common.day_index() as index:
-        first = index.query_alerts()[0]
-    enriched = first.model_copy(update={"reason": "Several people on the stairs at once."})
-    result = TriageResult(alert=enriched, mode="agent", provider="gemini", guards=[])
-    monkeypatch.setattr(cache, "CACHE", tmp_path / "answers.json")
-    cache.save({}, {}, {"video_day": [result]})
-    cache.load.cache_clear()
-    at = _monitor_at("16:40:05")
-    cache.load.cache_clear()
-    assert not at.exception
-    assert common.plain("Agent triage (gemini): Several people on the stairs at once.") in texts(at)
-
-
 def test_pasting_a_scenario_shows_its_alerts():
     at = run_page("views/scenarios.py")
     at.radio(key="scenario_source").set_value("Paste your own").run()
@@ -310,21 +256,29 @@ def test_a_bad_paste_shows_the_problems_not_a_traceback():
     assert any("line 1: no time at the start" in e.value for e in at.error)
 
 
-def test_a_replay_position_past_the_end_clamps_instead_of_crashing():
-    at = run_page("views/monitor.py", monitor_t=99_999.0)
+def _player_start(at: AppTest) -> float:
+    import re
+
+    frames = at.get("iframe")
+    assert len(frames) == 1
+    return float(re.search(r"const START = ([^;]+);", frames[0].proto.srcdoc).group(1))
+
+
+def test_the_monitor_is_one_player_with_the_day_in_it():
+    # the alert feed and telemetry inside it are tested in tests/test_player.py
+    at = run_page("views/monitor.py")
     assert not at.exception
+    srcdoc = at.get("iframe")[0].proto.srcdoc
+    assert "app/static/clips/s1.mp4" in srcdoc and "restricted area" in srcdoc
+    assert _player_start(at) == 0.0
+
+
+def test_a_replay_position_past_the_end_clamps_instead_of_crashing():
     at = AppTest.from_file(str(APP / "views/monitor.py"), default_timeout=30)
     at.query_params["t"] = "99999"
     at.run()
     assert not at.exception
-
-
-def test_a_full_page_run_does_not_advance_the_clock():
-    # only the fragment's own ticks move the clock; a rerun of the page (play, seek, a new
-    # segment) must not add a step, or short segments are skipped
-    at = run_page("views/monitor.py", monitor_t=15.0, monitor_playing=True, monitor_speed="20x")
-    assert not at.exception
-    assert at.session_state["monitor_t"] == 15.0
+    assert _player_start(at) == 413.0
 
 
 def test_changing_recording_closes_the_frame_details():

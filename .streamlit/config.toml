@@ -1,0 +1,3 @@
+[server]
+# the live monitor plays the annotated clips from app/static/clips
+enableStaticServing = true
