@@ -1,0 +1,35 @@
+{
+  "name": "gen_03_night_person",
+  "seed": 1002,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T22:15:00",
+      "fact": {
+        "cls": "person",
+        "zone": "building_entrance",
+        "colour": "white",
+        "make": null,
+        "base": "woman in a white jacket waiting at the building entrance"
+      },
+      "dwell_s": 32,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "NIGHT_PERSON",
+      "severity": "HIGH",
+      "ts": "2026-12-10T22:15:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ],
+  "variants": [
+    [
+      "woman in a white jacket standing at the building entrance"
+    ]
+  ]
+}

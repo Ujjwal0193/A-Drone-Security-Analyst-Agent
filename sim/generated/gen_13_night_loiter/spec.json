@@ -1,0 +1,42 @@
+{
+  "name": "gen_13_night_loiter",
+  "seed": 1012,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T22:15:00",
+      "fact": {
+        "cls": "person",
+        "zone": "parking",
+        "colour": "green",
+        "make": null,
+        "base": "person in a green shirt standing at the parking lot"
+      },
+      "dwell_s": 88,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "NIGHT_PERSON",
+      "severity": "HIGH",
+      "ts": "2026-12-10T22:15:00",
+      "drone_action": "HOLD_OVER"
+    },
+    {
+      "rule_id": "LOITER",
+      "severity": "HIGH",
+      "ts": "2026-12-10T22:16:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ],
+  "variants": [
+    [
+      "individual wearing a green shirt loitering on the parking lot",
+      "guy in a green shirt is standing near the car park"
+    ]
+  ]
+}

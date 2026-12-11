@@ -1,0 +1,15 @@
+{"text": "Alert me if anyone is near the garage after 11pm on weekdays", "want": {"classes": ["person"], "zones": ["garage"], "start": "23:00", "end": "05:00", "days": [0, 1, 2, 3, 4], "min_dwell_s": null}}
+{"text": "Tell me when a bicycle is at the building entrance", "want": {"classes": ["bicycle"], "zones": ["building_entrance"], "start": null, "end": null, "days": null, "min_dwell_s": null}}
+{"text": "Notify me if a truck waits at the main gate for more than 10 minutes", "want": {"classes": ["truck"], "zones": ["main_gate"], "start": null, "end": null, "days": null, "min_dwell_s": 600}}
+{"text": "Any person in the restricted area at night should be flagged", "want": {"classes": ["person"], "zones": ["restricted_area"], "start": "22:00", "end": "05:00", "days": null, "min_dwell_s": null}}
+{"text": "Warn me about cars in the parking lot on weekends", "want": {"classes": ["car"], "zones": ["parking"], "start": null, "end": null, "days": [5, 6], "min_dwell_s": null}}
+{"text": "If someone hangs around the driveway for over 3 minutes, let me know", "want": {"classes": ["person"], "zones": ["driveway"], "start": null, "end": null, "days": null, "min_dwell_s": 180}}
+{"text": "Alert when a dog is in the garage", "want": {"classes": ["animal"], "zones": ["garage"], "start": null, "end": null, "days": null, "min_dwell_s": null}}
+{"text": "Let me know about any motorcycle at the front gate between 6pm and 10pm", "want": {"classes": ["motorcycle"], "zones": ["main_gate"], "start": "18:00", "end": "22:00", "days": null, "min_dwell_s": null}}
+{"text": "Watch the perimeter fence for people after 9pm", "want": {"classes": ["person"], "zones": ["perimeter_fence"], "start": "21:00", "end": "05:00", "days": null, "min_dwell_s": null}}
+{"text": "Alert me if any vehicle is at the porch", "want": {"classes": ["car", "truck", "bus", "motorcycle"], "zones": ["building_entrance"], "start": null, "end": null, "days": null, "min_dwell_s": null}}
+{"text": "Someone at the front door between midnight and 6am", "want": {"classes": ["person"], "zones": ["building_entrance"], "start": "00:00", "end": "06:00", "days": null, "min_dwell_s": null}}
+{"text": "Send a guard if a person is in the car park on Sundays", "want": {"classes": ["person"], "zones": ["parking"], "start": null, "end": null, "days": [6], "min_dwell_s": null}}
+{"text": "Tell me whenever a bus stops at the gate", "want": {"classes": ["bus"], "zones": ["main_gate"], "start": null, "end": null, "days": null, "min_dwell_s": null}}
+{"text": "Alert if a pickup is parked in the driveway for more than half an hour", "want": {"classes": ["truck"], "zones": ["driveway"], "start": null, "end": null, "days": null, "min_dwell_s": 1800}}
+{"text": "What's the weather going to be like tomorrow?", "want": null}

@@ -1,0 +1,69 @@
+{
+  "name": "gen_11_benign_day",
+  "seed": 1010,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T09:30:00",
+      "fact": {
+        "cls": "truck",
+        "zone": "parking",
+        "colour": "black",
+        "make": "mahindra",
+        "base": "black Mahindra pickup at the parking lot"
+      },
+      "dwell_s": 60,
+      "note": ""
+    },
+    {
+      "kind": "person",
+      "start": "2026-12-10T10:30:00",
+      "fact": {
+        "cls": "person",
+        "zone": "garage",
+        "colour": "red",
+        "make": null,
+        "base": "man in a red hoodie waiting at the garage"
+      },
+      "dwell_s": 60,
+      "note": ""
+    },
+    {
+      "kind": "animal",
+      "start": "2026-12-10T17:00:00",
+      "fact": {
+        "cls": "animal",
+        "zone": "garage",
+        "colour": null,
+        "make": null,
+        "base": "stray dog sniffing around the garage"
+      },
+      "dwell_s": 20,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [],
+  "variants": [
+    [
+      "Parked vehicle spotted: black Mahindra pickup truck at the parking lot.",
+      "The parking lot contains a black Mahindra pickup in the dim light.",
+      "A black Mahindra pickup is sitting stationary in the parking lot.",
+      "Observing a black Mahindra pickup truck parked in the parking lot."
+    ],
+    [
+      "Someone wearing a red hoodie is waiting near the garage.",
+      "A guy in a red hoodie stands waiting at the garage.",
+      "A man in a red hoodie loiters and waits at the garage.",
+      "Waiting by the garage is a man in a red hoodie."
+    ],
+    [
+      "A stray dog is sniffing around the garage area.",
+      "Stray dog spotted sniffing near the garage.",
+      "Noticed a stray dog sniffing near the garage in the cold.",
+      "Stray dog sniffing around the garage."
+    ]
+  ]
+}

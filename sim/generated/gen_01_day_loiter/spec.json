@@ -1,0 +1,56 @@
+{
+  "name": "gen_01_day_loiter",
+  "seed": 1000,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T18:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "building_entrance",
+        "colour": "green",
+        "make": null,
+        "base": "person in a green shirt waiting at the building entrance"
+      },
+      "dwell_s": 128,
+      "note": ""
+    },
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T21:00:00",
+      "fact": {
+        "cls": "car",
+        "zone": "parking",
+        "colour": "white",
+        "make": "tata",
+        "base": "white Tata SUV at the parking lot"
+      },
+      "dwell_s": 40,
+      "note": "noise"
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "LOITER",
+      "severity": "MED",
+      "ts": "2026-12-10T18:02:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ],
+  "variants": [
+    [
+      "Guy in a green shirt standing close to the building entrance",
+      "guy wearing a green shirt loitering by the building entrance",
+      "person donning a green shirt standing idly at the building entrance"
+    ],
+    [
+      "White Tata SUV parked in the car park",
+      "Tata white SUV spotted in the parking lot",
+      "White Tata utility vehicle at the car park",
+      "A white Tata SUV sitting in the parking lot"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "gen_10_geofence",
+  "seed": 1009,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T16:00:04",
+      "fact": {
+        "cls": "truck",
+        "zone": "parking",
+        "colour": "blue",
+        "make": "ford",
+        "base": "blue Ford F150 pickup at the parking lot"
+      },
+      "dwell_s": 20,
+      "note": "noise"
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": [
+    "2026-12-10T16:00:20",
+    "2026-12-10T16:00:40"
+  ],
+  "expected": [
+    {
+      "rule_id": "GEOFENCE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T16:00:20",
+      "drone_action": "RETURN_TO_DOCK"
+    }
+  ],
+  "variants": [
+    [
+      "Blue Ford F150 pickup spotted at the parking lot",
+      "At the parking lot, a blue Ford F150 truck is parked",
+      "Logging blue Ford F150 pickup in the parking lot under dim light",
+      "Blue Ford F150 pickup truck observed in the parking lot"
+    ]
+  ]
+}

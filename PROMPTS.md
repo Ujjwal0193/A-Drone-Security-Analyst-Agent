@@ -138,3 +138,16 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 - **Out:** s13 at 22:39 main gate (NIGHT_PERSON), then s2 (daytime break-in, restricted strip) and s14 (owner's night clip). Asked before changing two checks: source URL → "private: who gave it" (user: neighbour's CCTV, show as-is) and the clip cap 10 → 12 (user: raise).
 - **Caught:** the rebuild stored clip paths as `clips/…` after the output folder moved; the S6 check failed, fixed at the source.
 
+
+## S8: Rule compiler, scenario generator, eval harness (2026-12-11, 17:34– IST) · Claude Code · Opus 5.5 high
+
+> start session 8
+- **Out:** built `rules/compiler.py`, `sim/generator.py` (15 scenarios), `eval/harness.py`, and the Rules page (compile → plain words → back-test → enable → try on a scenario).
+- **Caught:** my own test example "someone parked a blue Ford pickup" was wrong (the validator rightly saw an added person); fixed the example, not the check. `app/views/rules.py` shadowed the `rules` package inside Streamlit, so the page became `rule_book.py`.
+
+### Product prompts written this session (the text lives in the code)
+- **Rule compiler** (`rules/compiler.py`, `COMPILER_SYSTEM`): the model only fills a JSON form (`understood, name, classes, zones, start, end, days, min_dwell_s, severity, drone_action, human_action`). The prompt lists every allowed class, zone, day number and action, the synonym conventions ("anyone" = person, "after 11pm" = 23:00–05:00, "weekdays" = 0–4) and "never CRITICAL". Code re-checks every field; one repair round with the exact problems, then refusal. Non-rules get `{"understood": false}`.
+- **Scenario paraphraser** (`sim/generator.py`, `PARAPHRASE_SYSTEM`): code picks every incident (type, time, zone, dwell, battery/telemetry faults) and the expected alerts; the model only rewords each base description N=4 ways, keeping object, colour, brand and place, adding no object, place or time. `fact_problems` checks each paraphrase with the alias word lists (not the parser), so parser errors still show up in the eval. Rejected paraphrases are asked for again once, then replaced by the base text.
+
+> Have fixed all the above cases or we are leaving them as it is? / yes fix the parser bug and rerun the check
+- **Out:** fixed only the parser miss the eval found ("person identified as woman …" read as two people): identity phrases now merge mentions; 3 new tests plus a guard that "a man and a woman" stays two. Rule-only precision 0.941 → 1.0. The LLM-judgement misses (triage severity on a bicycle, 2 Q&A "no evidence", one rule window) are left and reported, not tuned away.

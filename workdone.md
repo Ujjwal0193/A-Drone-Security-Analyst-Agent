@@ -1,31 +1,29 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S7 (cont.) monitor sync fix + 3 private CCTV clips ✅ (2026-12-11, 14:48–17:28 IST) · **Next session:** S8 in full (user's decision) → type `Start session S8.` (Opus 5.5 · high ⇄ Sonnet 5.5 · medium)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 17:28 about 2 h are left, and S9 (report, never cut), S10 and the user's recording are still to do. S8 in full is ~1.5 h, so S8 must keep a hard stop and cut by plan §10.1 (generator size, then compiler back-test) to leave the report its time.
+- **Last session:** S8 rule compiler + generated suite + eval harness ✅ (2026-12-11, 17:34–17:52 IST) · **Next session:** S9 report → type `Start session S9.` (Opus 5.5 · high)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 17:52 about 1 h 40 min are left for S9 (report, never cut), S10 and the user's recording.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ |
 
-- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (b4c37d2 pushed; **reboot needed** before it serves the new day and clips) · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (**reboot needed** after the S8 push) · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - **Reboot the app now** (Manage app → ⋮ → Reboot): `.streamlit/config.toml` (static serving), modules and `property.db` changed. Then check the Live monitor in incognito (s2, s13, s14 play; clock and alerts follow the video).
-  - After any push touching `core/`, `agent/`, `sim/` or `.streamlit/`, reboot the app.
+  - **Reboot the app** after the S8 push (`sim/`, `rules/` and the Rules page changed), then check the Rules page in incognito: compile "alert me when a bicycle is at the building entrance" → back-test → enable → run on a scenario.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
-- **For S8:**
-  - Demo rule for the video: e.g. "alert me when a bicycle is at the building entrance" (s8 has bicycles). Rules page is read-only (`app/views/rules.py`).
-  - Rebuilding the day: `uv run --group perception python -m perception.run_offline` (~4 min, cached detections), then `uv run python scripts/precompute.py` (~8 min, `.env`).
-  - Screenshots: `report/screenshots/` (S7 cont. run, before s2/s13/s14 were added). Chromium libs: `apt-get download libnspr4 libnss3 libasound2t64`, `dpkg -x` into a folder, `LD_LIBRARY_PATH=<folder>/usr/lib/x86_64-linux-gnu uv run --with playwright python scripts/screenshots.py`.
+- **For S9 (report):**
+  - Eval numbers and failure analysis: `report/notes.md` § S8 and `eval/results/metrics.md`. Latency: use the first-run numbers (triage 4.6 s, Q&A 6.2 s, engine 0.33 ms/frame).
+  - Prompts: `PROMPTS.md` (compiler, paraphraser). Screenshots: `report/screenshots/` (predate s2/s13/s14 and the new Rules page).
 - **Key decisions:**
   - Free APIs only: Gemini 3.5 → Groq → template; local YOLO; Streamlit Community Cloud — plan §3
-  - Video day: 14 segments from 12 clips, 08:12–23:10, simulated clock, s9/s12 disclosed replays of s1, battery drop 16:40:30, 43 alerts — `data/day_manifest.yaml`
-  - Live monitor = one clock (the video) in a browser player (`app/monitor_player.html` + `app/player.py`); clips in `app/static/clips/`, `data/clips_annotated` is a symlink to them
-  - Private footage allowed with `private: <who gave it>` in `data/SOURCES.md`; s2/s13 neighbour CCTV of real intrusions shown unblurred with permission; s14 the owner's own (user, 2026-12-11)
-  - Clip cap in the S3 check raised 10 → 12 (user, 2026-12-11)
-  - Rules for every event; LLM only on triggers and questions; code guards and the safety override win — plan §5.11
-  - Vehicle re-ID only, τ = 0.995; parked cars matched by place — report/notes.md S6
-  - Cuts so far: no property map, no semantic search, 15 generated scenarios, ~6-page report
+  - Video day: 14 segments from 12 clips, 08:12–23:10, 43 alerts — `data/day_manifest.yaml`
+  - Live monitor = one clock (the video) in a browser player — `app/monitor_player.html`
+  - Private footage allowed with `private: <who gave it>` in `data/SOURCES.md` (user)
+  - Rules for every event; LLM only on triggers, questions and owner rules; code guards and the safety override win — plan §5.11
+  - Generated suite: ground truth from the code spec, LLM paraphrases only, word-list validator — plan §2.4
+  - Vehicle re-ID only, τ = 0.995 — report/notes.md S6
+  - Cuts so far: no property map, no semantic search, 15 generated scenarios, no detection spot-check, ~6-page report
 
 ## Session log
 
@@ -200,3 +198,19 @@
 - **Deviations from plan:** session ran ~2 h past S8's slot; S8 not started; GPU (RTX 5060) not used (perception cached, deploy has no GPU).
 - **Problems / open issues:** the app needs a reboot to serve the new day; screenshots predate s2/s13/s14; s13 footage skips ~3 min at 36 s (disclosed); first push hit HTTP 408 (fixed with `http.postBuffer`).
 - **Next:** reboot the app, then `Start session S8.` with a hard stop that leaves S9 its time.
+
+### S8: Rule compiler, scenario generator, eval harness (2026-12-11)
+- **Model used:** Opus 5.5 · high (whole session, no switch: it ran 17:34–17:52, well inside its hard stop)
+- **Goal:** measured evidence, on inputs we didn't hand-write, that the agent raises the right alerts, answers truthfully, and compiles an owner's plain-English rule correctly.
+- **Done:**
+  - `rules/compiler.py`: English → JSON form (`COMPILER_SYSTEM`) → code-checked `Rule` (zones, classes, days, actions in vocabulary, never CRITICAL, ≤ 10 per session, one repair round) → plain words (`describe`) → `backtest` on the video day
+  - `app/views/rule_book.py` (was `rules.py`, which shadowed the `rules` package): compile, back-test, enable for the session, run on a text scenario (`sim/run_scenario.ingest(..., extra_rules=)`)
+  - `sim/generator.py` + `sim/generated/gen_01..15`: 15 seeded templates (loiter 116/120 s, 21:59/22:00, look-alike vehicle, low battery while tracking, dropout, geofence, animal/bicycle in restricted, …); expected alerts from the spec; LLM paraphrases checked by `fact_problems`
+  - `eval/harness.py`, `eval/rule_set.jsonl` (15), `eval/qa_set.jsonl` (10 present + 5 absent) → `eval/results/metrics.json` + `metrics.md`; misses classified (parser / rule / re-ID / LLM)
+  - `sim/text_parser.py`: fixed the eval-found bug ("person identified as woman …" = two people)
+  - `scripts/check.py s8`; tests `tests/test_compiler.py`, `tests/test_generator.py`, parser and Rules-page tests
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s8` → PASS (505 passed; precision 1.0, recall 1.0, absent no-evidence 1.0, compiler 0.933)
+- **Decisions:** triage P/R compares rule, severity and time; triage's drone-action changes (4, all valid) are reported separately. LLM-judgement misses are reported, not tuned away (user agreed). The harness waits out provider cooldowns.
+- **Deviations from plan:** no whitelisted-person scenarios (the text pipeline can't express a known person); no hand-labelled detection spot-check; 15 scenarios (planned cut)
+- **Problems / open issues:** first harness run invalid (all providers rate-limited: compiler 0.067); fixed by retry. Remaining misses: triage HIGH→MED on the bicycle, Q&A "no evidence" for the low-battery time and the red SUV, rule "after 9pm" → 21:00–23:59. Latency for the report comes from the first (uncached) run: triage 4.6 s, Q&A 6.2 s. The app needs a reboot after the push.
+- **Next:** reboot the app, check the Rules page in incognito, then `Start session S9.` (report).

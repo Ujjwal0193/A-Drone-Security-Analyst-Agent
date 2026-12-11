@@ -1,0 +1,10 @@
+{
+  "alerts": [
+    {
+      "rule_id": "REPEAT_VEHICLE",
+      "severity": "MED",
+      "ts": "2026-12-10T15:00:00",
+      "drone_action": "CONTINUE_PATROL"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "name": "gen_07_similar_vehicles",
+  "seed": 1006,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T08:00:00",
+      "fact": {
+        "cls": "truck",
+        "zone": "main_gate",
+        "colour": "blue",
+        "make": "ford",
+        "base": "blue Ford F150 pickup at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    },
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T11:00:00",
+      "fact": {
+        "cls": "truck",
+        "zone": "main_gate",
+        "colour": "blue",
+        "make": "ford",
+        "base": "blue Ford F150 pickup at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    },
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T13:00:00",
+      "fact": {
+        "cls": "truck",
+        "zone": "main_gate",
+        "colour": "black",
+        "make": "ford",
+        "base": "black Ford F150 pickup at the main gate"
+      },
+      "dwell_s": 32,
+      "note": "look-alike"
+    },
+    {
+      "kind": "repeat_vehicle",
+      "start": "2026-12-10T15:00:00",
+      "fact": {
+        "cls": "truck",
+        "zone": "main_gate",
+        "colour": "blue",
+        "make": "ford",
+        "base": "blue Ford F150 pickup at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "REPEAT_VEHICLE",
+      "severity": "MED",
+      "ts": "2026-12-10T15:00:00",
+      "drone_action": "CONTINUE_PATROL"
+    }
+  ],
+  "variants": [
+    [
+      "blue Ford F150 truck logged at primary gate",
+      "blue Ford F-150 pickup spotted near the main gate",
+      "at the main gate, a blue Ford F150 pickup is visible in dim light",
+      "blue Ford F150 truck located at the main gate"
+    ],
+    [
+      "blue Ford F150 truck logged at primary gate",
+      "blue Ford F-150 pickup spotted near the main gate",
+      "at the main gate, a blue Ford F150 pickup is visible in dim light",
+      "blue Ford F150 truck located at the main gate"
+    ],
+    [
+      "black Ford F150 truck observed at the main gate",
+      "black Ford F-150 pickup spotted near primary gate",
+      "at the main gate, a black Ford F150 pickup is parked",
+      "black Ford F150 truck located at the main gate"
+    ],
+    [
+      "blue Ford F150 truck logged at primary gate",
+      "blue Ford F-150 pickup spotted near the main gate",
+      "at the main gate, a blue Ford F150 pickup is visible in dim light",
+      "blue Ford F150 truck located at the main gate"
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "alerts": [
+    {
+      "rule_id": "LOITER",
+      "severity": "MED",
+      "ts": "2026-12-10T09:02:00",
+      "drone_action": "HOLD_OVER"
+    },
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T12:00:00",
+      "drone_action": "TRACK"
+    }
+  ]
+}

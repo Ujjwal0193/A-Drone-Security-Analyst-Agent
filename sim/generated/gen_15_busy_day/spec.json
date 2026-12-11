@@ -1,0 +1,82 @@
+{
+  "name": "gen_15_busy_day",
+  "seed": 1014,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T08:15:00",
+      "fact": {
+        "cls": "car",
+        "zone": "main_gate",
+        "colour": "silver",
+        "make": "toyota",
+        "base": "silver Toyota sedan at the main gate"
+      },
+      "dwell_s": 40,
+      "note": ""
+    },
+    {
+      "kind": "person",
+      "start": "2026-12-10T09:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "building_entrance",
+        "colour": "black",
+        "make": null,
+        "base": "man in a black jacket standing at the building entrance"
+      },
+      "dwell_s": 140,
+      "note": ""
+    },
+    {
+      "kind": "person",
+      "start": "2026-12-10T12:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "restricted_area",
+        "colour": "green",
+        "make": null,
+        "base": "person in a green shirt waiting at the restricted area"
+      },
+      "dwell_s": 40,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "LOITER",
+      "severity": "MED",
+      "ts": "2026-12-10T09:02:00",
+      "drone_action": "HOLD_OVER"
+    },
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T12:00:00",
+      "drone_action": "TRACK"
+    }
+  ],
+  "variants": [
+    [
+      "Spotted a silver Toyota sedan sitting at the main gate under harsh sunlight.",
+      "At the main gate, there is a silver Toyota sedan idling in clear weather.",
+      "Silver Toyota sedan parked right by the main gate, visibility looks good.",
+      "Camera observing a silver Toyota sedan at the main gate area despite slight mist."
+    ],
+    [
+      "A man in a black jacket is standing at the building entrance under dim lighting.",
+      "At the building entrance, a man wearing a black jacket is standng stationary.",
+      "Building entrance feed shows a man in a black jacket present in light rain.",
+      "Man wearing a black jacket spotted standing near the building entrance."
+    ],
+    [
+      "Restricted area camera shows a person in a green shirt waiting in clear conditions.",
+      "A person in a green shirt is currently waiting at the restricted area under cloudy skies.",
+      "At the restricted area, a person wearing a green shirt is witing alone.",
+      "Person wearing a green shirt observed waiting right at the restricted area."
+    ]
+  ]
+}

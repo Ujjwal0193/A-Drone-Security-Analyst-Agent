@@ -1,0 +1,511 @@
+{
+  "generation": {
+    "scenarios": 15,
+    "valid": 15,
+    "invalid": {},
+    "paraphrases_rejected": 52,
+    "fell_back_to_base_text": 0,
+    "providers": [
+      "gemini:gemini-3.5-flash",
+      "gemini:gemini-3.5-flash-lite"
+    ]
+  },
+  "alerts_rules_only": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 16,
+    "fp": 0,
+    "fn": 0,
+    "scenarios": 15,
+    "per_scenario": {
+      "gen_01_day_loiter": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_02_loiter_edge": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_03_night_person": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_04_night_edge": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_05_restricted": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_06_repeat_vehicle": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_07_similar_vehicles": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_08_low_battery_track": {
+        "expected": 2,
+        "problems": []
+      },
+      "gen_09_dropout": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_10_geofence": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_11_benign_day": {
+        "expected": 0,
+        "problems": []
+      },
+      "gen_12_animal_restricted": {
+        "expected": 0,
+        "problems": []
+      },
+      "gen_13_night_loiter": {
+        "expected": 2,
+        "problems": []
+      },
+      "gen_14_bicycle_restricted": {
+        "expected": 1,
+        "problems": []
+      },
+      "gen_15_busy_day": {
+        "expected": 2,
+        "problems": []
+      }
+    },
+    "ms_per_frame": 0.31
+  },
+  "alerts_with_triage": {
+    "precision": 0.938,
+    "recall": 0.938,
+    "tp": 15,
+    "fp": 1,
+    "fn": 1,
+    "by_mode": {
+      "agent": 13,
+      "template": 3
+    },
+    "drone_action_changed": 4
+  },
+  "actions": {
+    "appropriate_rate": 1.0,
+    "judged": 13,
+    "code_guard_changed_decision": 0,
+    "mean_triage_s": 0.0
+  },
+  "qa": {
+    "accuracy": 0.8,
+    "no_evidence_rate_absent": 1.0,
+    "n": 15,
+    "mean_answer_s": 0.01,
+    "rows": [
+      {
+        "q": "When was the low battery alert raised?",
+        "ok": false,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "Was a bicycle seen today? When?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "A bicycle was seen today starting from frame 1863 at 2026-12-10T16:40:35 until frame 1880 at 2026-12-10T16:40:39."
+      },
+      {
+        "q": "When did someone first go into the restricted area?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "Someone first entered the restricted area at 2026-12-10T09:20:01."
+      },
+      {
+        "q": "When was the first person seen at night?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "The first person seen at night was person P-200 in white at the main gate, recorded entering at 2026-12-10T22:39:19."
+      },
+      {
+        "q": "When was the first repeat-vehicle alert?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "The first repeat-vehicle alert occurred at 2026-12-10T20:30:00 for the blue car (V-001) and black car (V-002) returning for visit 3."
+      },
+      {
+        "q": "What time does the recording start?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "The recording starts at 2026-12-10T08:12:00."
+      },
+      {
+        "q": "When was the red SUV first seen?",
+        "ok": false,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "What time was the last frame recorded?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "The last frame recorded was at 2026-12-10T23:10:04."
+      },
+      {
+        "q": "Who went on the library stairs?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "Pedestrians wearing backpacks and an elderly person were recorded walking near the library entrance stairs (frames 1815 and 2170)."
+      },
+      {
+        "q": "Were any yellow cars or taxis seen?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": false,
+        "answer": "Yes, yellow cars and taxis were observed. A yellow taxi was seen driving down the street at 2026-12-10T08:12:14 (frame 71) and again at 2026-12-10T17:20:14 (frame 2051). A yellow car was parked at 2026-12-10T08:12:19 (frame 96) and a yellow taxi appeared at 2026-12-10T20:30:11 (frames 2372\u20112376)."
+      },
+      {
+        "q": "Was a bus seen today?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "Did a motorcycle come to the property?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "Was there a dog anywhere?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "Did a horse appear on the property?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      },
+      {
+        "q": "Was a purple car seen?",
+        "ok": true,
+        "mode": "agent",
+        "no_evidence": true,
+        "answer": "No evidence"
+      }
+    ]
+  },
+  "compiler": {
+    "accuracy": 0.933,
+    "n": 15,
+    "mean_compile_s": 0.0,
+    "rows": [
+      {
+        "text": "Alert me if anyone is near the garage after 11pm on weekdays",
+        "ok": true,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "garage"
+          ],
+          "start": "23:00",
+          "end": "05:00",
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "min_dwell_s": null
+        },
+        "plain": "person, zone=garage, 23:00\u201305:00, Mon\u2013Fri, severity HIGH, drone TRACK, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Tell me when a bicycle is at the building entrance",
+        "ok": true,
+        "got": {
+          "classes": [
+            "bicycle"
+          ],
+          "zones": [
+            "building_entrance"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "bicycle, zone=building_entrance, severity LOW, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Notify me if a truck waits at the main gate for more than 10 minutes",
+        "ok": true,
+        "got": {
+          "classes": [
+            "truck"
+          ],
+          "zones": [
+            "main_gate"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": 600.0
+        },
+        "plain": "truck, zone=main_gate, dwell \u2265 600 s, severity MED, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Any person in the restricted area at night should be flagged",
+        "ok": true,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "restricted_area"
+          ],
+          "start": "22:00",
+          "end": "05:00",
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "person, zone=restricted_area, 22:00\u201305:00, severity HIGH, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Warn me about cars in the parking lot on weekends",
+        "ok": true,
+        "got": {
+          "classes": [
+            "car"
+          ],
+          "zones": [
+            "parking"
+          ],
+          "start": null,
+          "end": null,
+          "days": [
+            5,
+            6
+          ],
+          "min_dwell_s": null
+        },
+        "plain": "car, zone=parking, Sat\u2013Sun, severity LOW, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "If someone hangs around the driveway for over 3 minutes, let me know",
+        "ok": true,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "driveway"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": 180.0
+        },
+        "plain": "person, zone=driveway, dwell \u2265 180 s, severity MED, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Alert when a dog is in the garage",
+        "ok": true,
+        "got": {
+          "classes": [
+            "animal"
+          ],
+          "zones": [
+            "garage"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "animal, zone=garage, severity LOW, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Let me know about any motorcycle at the front gate between 6pm and 10pm",
+        "ok": true,
+        "got": {
+          "classes": [
+            "motorcycle"
+          ],
+          "zones": [
+            "main_gate"
+          ],
+          "start": "18:00",
+          "end": "22:00",
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "motorcycle, zone=main_gate, 18:00\u201322:00, severity LOW, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Watch the perimeter fence for people after 9pm",
+        "ok": false,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "perimeter_fence"
+          ],
+          "start": "21:00",
+          "end": "23:59",
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "person, zone=perimeter_fence, 21:00\u201323:59, severity HIGH, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Alert me if any vehicle is at the porch",
+        "ok": true,
+        "got": {
+          "classes": [
+            "bus",
+            "car",
+            "motorcycle",
+            "truck"
+          ],
+          "zones": [
+            "building_entrance"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "car, truck, bus, motorcycle, zone=building_entrance, severity MED, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Someone at the front door between midnight and 6am",
+        "ok": true,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "building_entrance"
+          ],
+          "start": "00:00",
+          "end": "06:00",
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "person, zone=building_entrance, 00:00\u201306:00, severity HIGH, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Send a guard if a person is in the car park on Sundays",
+        "ok": true,
+        "got": {
+          "classes": [
+            "person"
+          ],
+          "zones": [
+            "parking"
+          ],
+          "start": null,
+          "end": null,
+          "days": [
+            6
+          ],
+          "min_dwell_s": null
+        },
+        "plain": "person, zone=parking, Sun, severity HIGH, drone -, owner DISPATCH_GUARD"
+      },
+      {
+        "text": "Tell me whenever a bus stops at the gate",
+        "ok": true,
+        "got": {
+          "classes": [
+            "bus"
+          ],
+          "zones": [
+            "main_gate"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": null
+        },
+        "plain": "bus, zone=main_gate, severity LOW, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "Alert if a pickup is parked in the driveway for more than half an hour",
+        "ok": true,
+        "got": {
+          "classes": [
+            "truck"
+          ],
+          "zones": [
+            "driveway"
+          ],
+          "start": null,
+          "end": null,
+          "days": null,
+          "min_dwell_s": 1800.0
+        },
+        "plain": "truck, zone=driveway, dwell \u2265 1800 s, severity MED, drone -, owner NOTIFY_OWNER"
+      },
+      {
+        "text": "What's the weather going to be like tomorrow?",
+        "ok": true,
+        "got": null,
+        "plain": ""
+      }
+    ]
+  },
+  "requests": {
+    "live": 0,
+    "cap": 400
+  },
+  "failures": [
+    {
+      "scenario": "gen_14_bicycle_restricted",
+      "problem": "after triage (rule, severity, time): missing RESTRICTED_ZONE HIGH 16:30:00 None",
+      "cause": "LLM"
+    },
+    {
+      "scenario": "gen_14_bicycle_restricted",
+      "problem": "after triage (rule, severity, time): unexpected RESTRICTED_ZONE MED 16:30:00 None",
+      "cause": "LLM"
+    },
+    {
+      "scenario": "video day",
+      "problem": "Q&A: When was the low battery alert raised?",
+      "cause": "LLM"
+    },
+    {
+      "scenario": "video day",
+      "problem": "Q&A: When was the red SUV first seen?",
+      "cause": "LLM"
+    },
+    {
+      "scenario": "rule set",
+      "problem": "rule: Watch the perimeter fence for people after 9pm -> {'classes': ['person'], 'zones': ['perimeter_fence'], 'start': '21:00', 'end': '23:59', 'days': None, 'min_dwell_s': None}",
+      "cause": "LLM"
+    }
+  ]
+}

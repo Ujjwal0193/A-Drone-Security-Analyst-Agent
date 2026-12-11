@@ -1,0 +1,37 @@
+{
+  "name": "gen_14_bicycle_restricted",
+  "seed": 1013,
+  "incidents": [
+    {
+      "kind": "bicycle",
+      "start": "2026-12-10T16:30:00",
+      "fact": {
+        "cls": "bicycle",
+        "zone": "restricted_area",
+        "colour": "red",
+        "make": null,
+        "base": "red bicycle leaning in the restricted area"
+      },
+      "dwell_s": 40,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T16:30:00",
+      "drone_action": "TRACK"
+    }
+  ],
+  "variants": [
+    [
+      "A red bicycle is leaning inside the restricted area under dim lighting.",
+      "Red bike observed leaning in the restricted zone.",
+      "In the restricted area, a red bicycle is leanning unattended."
+    ]
+  ]
+}

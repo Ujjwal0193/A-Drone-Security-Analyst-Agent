@@ -1,0 +1,16 @@
+{
+  "alerts": [
+    {
+      "rule_id": "LOW_BATTERY",
+      "severity": "HIGH",
+      "ts": "2026-12-10T15:00:08",
+      "drone_action": "RETURN_TO_DOCK"
+    },
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T15:00:20",
+      "drone_action": "RETURN_TO_DOCK"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ from core.schemas import (
     Expected,
     ExpectedAlert,
     FrameRecord,
+    Rule,
     TelemetryPacket,
     TextFrame,
 )
@@ -81,11 +82,16 @@ def compare_alerts(expected: list[ExpectedAlert], actual: list[Alert]) -> list[s
     return problems
 
 
-def ingest(folder: Path, db_path: Path, fallback: Fallback | None = None) -> dict[str, int]:
-    """Replace the contents of db_path with this scenario."""
+def ingest(
+    folder: Path,
+    db_path: Path,
+    fallback: Fallback | None = None,
+    extra_rules: list[Rule] | None = None,
+) -> dict[str, int]:
+    """Replace the contents of db_path with this scenario. extra_rules: owner rules."""
     frames, telemetry, _ = load_scenario(folder)
     telemetry.sort(key=lambda p: p.ts)
-    engine = Engine(load_rules(), config=TEXT)
+    engine = Engine(load_rules() + list(extra_rules or []), config=TEXT)
     fed = 0  # telemetry packets already given to the engine
     counts = {"frames": 0, "detections": 0, "stale_frames": 0}
     with Index(db_path) as index:

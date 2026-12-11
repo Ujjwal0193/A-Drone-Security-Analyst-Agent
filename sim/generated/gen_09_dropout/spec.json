@@ -1,0 +1,40 @@
+{
+  "name": "gen_09_dropout",
+  "seed": 1008,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T12:00:00",
+      "fact": {
+        "cls": "car",
+        "zone": "parking",
+        "colour": "red",
+        "make": "honda",
+        "base": "red Honda hatchback at the parking lot"
+      },
+      "dwell_s": 60,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": [
+    "2026-12-10T12:00:20",
+    "2026-12-10T12:00:40"
+  ],
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "TELEMETRY_LOST",
+      "severity": "HIGH",
+      "ts": "2026-12-10T12:00:24",
+      "drone_action": null
+    }
+  ],
+  "variants": [
+    [
+      "red Honda hatchback at the parking lot",
+      "A red hatchback made by Honda is spotted at the parking lot",
+      "Red Honda hatchback observed in the parking lot"
+    ]
+  ]
+}

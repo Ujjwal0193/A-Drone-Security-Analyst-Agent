@@ -16,7 +16,7 @@ SCENARIOS = sorted(p.name for p in SCENARIO_DIR.iterdir() if p.is_dir())
 KEYS = ("GEMINI_API_KEY", "GROQ_API_KEY", "MISTRAL_API_KEY")
 PAGES = [
     f"views/{name}.py"
-    for name in ("start", "monitor", "timeline", "ask", "scenarios", "rules", "about")
+    for name in ("start", "monitor", "timeline", "ask", "scenarios", "rule_book", "about")
 ]
 
 
@@ -74,7 +74,7 @@ def test_the_start_page_explains_real_vs_simulated():
 
 
 def test_rules_page_lists_the_twelve_builtin_rules():
-    at = run_page("views/rules.py")
+    at = run_page("views/rule_book.py")
     assert not at.exception
     assert len(at.dataframe[0].value) == 12
     assert "library stairs" in texts(at)
@@ -290,3 +290,22 @@ def test_changing_recording_closes_the_frame_details():
     at.selectbox(key="timeline_recording").set_value("night_intrusion").run()
     assert not at.exception
     assert "timeline_frame" not in at.session_state
+
+
+def test_rules_page_compiles_backtests_and_enables(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    from agent.providers import Chain
+    from tests.agent_fakes import FakeProvider, say
+    from tests.test_compiler import GARAGE_NIGHT
+
+    bike = GARAGE_NIGHT | {"classes": ["bicycle"], "zones": ["building_entrance"], "start": None,
+                           "end": None, "days": None, "severity": "MED", "name": "Bike at door"}
+    monkeypatch.setattr("app.common.chain", lambda: Chain([FakeProvider(say(bike))]))
+    at = run_page("views/rule_book.py")
+    at.text_input[0].input("Alert me when a bicycle is at the building entrance").run()
+    at.button[0].click().run()
+    assert not at.exception
+    assert any("Back-test" in m.value for m in at.markdown)
+    at.button[1].click().run()  # enable
+    assert len(at.session_state["owner_rules"]) == 1

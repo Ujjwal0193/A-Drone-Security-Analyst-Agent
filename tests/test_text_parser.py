@@ -104,3 +104,19 @@ def test_failing_fallback_never_breaks_parsing():
         raise RuntimeError("quota exceeded")
 
     assert parse_description("a figure crouched in shadow", fallback=broken) == []
+
+
+@pytest.mark.parametrize(
+    "desc",
+    [
+        "person identified as woman in yellow raincoat stopped at restricted area",  # gen_08
+        "an individual, described as a man in a red hoodie, at the gate",
+        "vehicle identified as a blue Ford F150 at the main gate",
+    ],
+)
+def test_identity_phrase_names_one_object_not_two(desc):
+    assert len(parse_description(desc)) == 1
+
+
+def test_two_people_side_by_side_stay_two():
+    assert len(parse_description("a man and a woman at the gate")) == 2

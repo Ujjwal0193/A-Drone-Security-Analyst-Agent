@@ -42,6 +42,10 @@ _VEHICLE_COLOUR_AFTER = re.compile(rf"\b(?:is|painted|coloured|colored)\s+({_COL
 _WORN_COLOUR = re.compile(rf"\b(?:in|wearing)\s+(?:an?\s+|the\s+)?({_COLOUR})\b")
 _PERSON_COLOUR_BEFORE = re.compile(rf"\b({_COLOUR})\b[\s-]+(?:\w+[\s-]+)?$")
 _NEGATION = re.compile(r"\b(?:no|without)\s+(?:\w+\s+)?$")
+_IDENTITY = re.compile(
+    r"[\s,]*(?:identified|described|confirmed|recogni[sz]ed|seen)\s+as\s+(?:an?\s+|the\s+)?"
+    rf"(?:(?:{_COLOUR})\s+)?"
+)
 _EMPTY_SCENE = re.compile(r"\b(?:quiet|empty|nothing|nobody|no|clear)\b")
 _ACTIONS = (
     ("loiter", r"loiter\w*|lurk\w*"),
@@ -66,7 +70,12 @@ class _Mention:
 
     def absorbs(self, other: "_Mention", text: str) -> bool:
         """True if two adjacent words describe one object, e.g. 'Ford F150 pickup truck'."""
-        if text[self.end : other.start].strip(" -"):
+        between = text[self.end : other.start]
+        if _IDENTITY.fullmatch(between):  # "person identified as a woman": one object
+            return self.cls is None or other.cls is None or self.cls == other.cls or (
+                "car" in (self.cls, other.cls) and "person" not in (self.cls, other.cls)
+            )
+        if between.strip(" -"):
             return False
         if "person" in (self.cls, other.cls):
             return self.cls == other.cls
@@ -87,6 +96,8 @@ def _mentions(text: str) -> list[_Mention]:
         current = _Mention(match.start(), match.end(), WORD_TO_CLASS.get(word), make)
         if found and found[-1].absorbs(current, text):
             last = found[-1]
+            if _IDENTITY.fullmatch(text[last.end : current.start]):
+                last.start = current.start  # the named object is the specific one
             last.end = current.end
             if last.cls in (None, "car") and current.cls:
                 last.cls = current.cls

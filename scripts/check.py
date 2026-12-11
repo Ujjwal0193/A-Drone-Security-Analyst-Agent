@@ -280,7 +280,7 @@ def _origin_main_ok(needed: tuple[str, ...]) -> None:
 
 S7_PAGES = tuple(
     f"views/{name}.py"
-    for name in ("start", "monitor", "timeline", "ask", "scenarios", "rules", "about")
+    for name in ("start", "monitor", "timeline", "ask", "scenarios", "rule_book", "about")
 )
 KEY_NAMES = ("GEMINI_API_KEY", "GROQ_API_KEY", "MISTRAL_API_KEY")
 
@@ -480,7 +480,55 @@ def s6() -> None:
     )
 
 
-CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7}
+S8_FIELDS = {
+    "generation": ("scenarios", "valid"),
+    "alerts_rules_only": ("precision", "recall", "tp", "fp", "fn", "ms_per_frame"),
+    "alerts_with_triage": ("precision", "recall"),
+    "actions": ("appropriate_rate", "code_guard_changed_decision", "mean_triage_s"),
+    "qa": ("accuracy", "no_evidence_rate_absent", "mean_answer_s"),
+    "compiler": ("accuracy", "mean_compile_s"),
+    "requests": ("live",),
+}
+
+
+def s8() -> None:
+    import json
+
+    from sim.generator import OUT, validate
+
+    folders = sorted(p for p in OUT.iterdir() if (p / "spec.json").exists())
+    require(len(folders) >= 15, f"only {len(folders)} generated scenarios (need 15)")
+    bad = {f.name: validate(f) for f in folders}
+    bad = {k: v for k, v in bad.items() if v}
+    require(not bad, f"generated scenarios fail the validator: {bad}")
+    print(f"  ok {len(folders)} generated scenarios pass the validator")
+
+    run = subprocess.run(
+        [sys.executable, "-m", "eval.harness"], cwd=ROOT, capture_output=True, text=True
+    )
+    require(run.returncode == 0, f"harness exited {run.returncode}: {run.stderr[-800:]}")
+    metrics = json.loads((ROOT / "eval" / "results" / "metrics.json").read_text())
+    missing = [
+        f"{section}.{field}"
+        for section, fields in S8_FIELDS.items()
+        for field in fields
+        if metrics.get(section, {}).get(field) is None
+    ]
+    require(not missing, f"metrics.json lacks {missing}")
+    print("  ok harness exit 0, metrics.json has every field")
+
+    alerts = metrics["alerts_rules_only"]
+    for name, value, target in (
+        ("rule-only alert precision", alerts["precision"], 0.90),
+        ("rule-only alert recall", alerts["recall"], 0.90),
+        ("no-evidence rate on absent objects", metrics["qa"]["no_evidence_rate_absent"], 0.80),
+        ("rule-compiler accuracy", metrics["compiler"]["accuracy"], 0.80),
+    ):
+        require(value >= target, f"{name} {value} < {target}")
+        print(f"  ok {name} {value} >= {target}")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7, "s8": s8}
 
 
 def main() -> int:

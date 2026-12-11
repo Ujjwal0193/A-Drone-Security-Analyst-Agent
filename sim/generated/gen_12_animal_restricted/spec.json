@@ -1,0 +1,28 @@
+{
+  "name": "gen_12_animal_restricted",
+  "seed": 1011,
+  "incidents": [
+    {
+      "kind": "animal",
+      "start": "2026-12-10T11:00:00",
+      "fact": {
+        "cls": "animal",
+        "zone": "restricted_area",
+        "colour": null,
+        "make": null,
+        "base": "brown dog wandering in the restricted area"
+      },
+      "dwell_s": 40,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [],
+  "variants": [
+    [
+      "brown dog wandering in the restricted area"
+    ]
+  ]
+}

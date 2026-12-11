@@ -1,0 +1,10 @@
+{
+  "alerts": [
+    {
+      "rule_id": "LOITER",
+      "severity": "MED",
+      "ts": "2026-12-10T18:02:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ]
+}

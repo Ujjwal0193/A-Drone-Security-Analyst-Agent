@@ -1,0 +1,54 @@
+{
+  "name": "gen_04_night_edge",
+  "seed": 1003,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T21:59:00",
+      "fact": {
+        "cls": "person",
+        "zone": "building_entrance",
+        "colour": "yellow",
+        "make": null,
+        "base": "woman in a yellow raincoat waiting at the building entrance"
+      },
+      "dwell_s": 40,
+      "note": "one minute early"
+    },
+    {
+      "kind": "person",
+      "start": "2026-12-11T22:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "driveway",
+        "colour": "white",
+        "make": null,
+        "base": "woman in a white jacket walking slowly at the driveway"
+      },
+      "dwell_s": 40,
+      "note": "first night second"
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "NIGHT_PERSON",
+      "severity": "HIGH",
+      "ts": "2026-12-11T22:00:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ],
+  "variants": [
+    [
+      "a woman wearing a yellow raincoat stands waiting outside the building entrance",
+      "waiting at the building entrance is a woman in a yellow rain coat"
+    ],
+    [
+      "slowly walking down the driveway, a woman in a white jacket",
+      "a woman wearing a white jacket walks slowly along the driveway",
+      "moving slowly at the driveway is a woman in a white jacket"
+    ]
+  ]
+}

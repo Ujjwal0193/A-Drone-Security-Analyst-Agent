@@ -1,0 +1,54 @@
+{
+  "name": "gen_02_loiter_edge",
+  "seed": 1001,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T13:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "driveway",
+        "colour": "white",
+        "make": null,
+        "base": "woman in a white jacket standing at the driveway"
+      },
+      "dwell_s": 116,
+      "note": "just under"
+    },
+    {
+      "kind": "person",
+      "start": "2026-12-10T14:00:00",
+      "fact": {
+        "cls": "person",
+        "zone": "garage",
+        "colour": "yellow",
+        "make": null,
+        "base": "woman in a yellow raincoat waiting at the garage"
+      },
+      "dwell_s": 120,
+      "note": "exactly at"
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "LOITER",
+      "severity": "MED",
+      "ts": "2026-12-10T14:02:00",
+      "drone_action": "HOLD_OVER"
+    }
+  ],
+  "variants": [
+    [
+      "woman in a white jacket standing at the driveway",
+      "standing at the driveway, a woman wearing a white jacket"
+    ],
+    [
+      "woman in a yellow raincoat waiting at the garage",
+      "waiting at the garage is a woman in a yellow raincoat",
+      "woman in a yellow raincoot waiting near the garage"
+    ]
+  ]
+}

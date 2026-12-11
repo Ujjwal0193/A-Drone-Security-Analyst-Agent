@@ -1,0 +1,70 @@
+{
+  "name": "gen_06_repeat_vehicle",
+  "seed": 1005,
+  "incidents": [
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T08:00:00",
+      "fact": {
+        "cls": "car",
+        "zone": "main_gate",
+        "colour": "white",
+        "make": "tata",
+        "base": "white Tata SUV at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    },
+    {
+      "kind": "vehicle",
+      "start": "2026-12-10T11:00:00",
+      "fact": {
+        "cls": "car",
+        "zone": "main_gate",
+        "colour": "white",
+        "make": "tata",
+        "base": "white Tata SUV at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    },
+    {
+      "kind": "repeat_vehicle",
+      "start": "2026-12-10T15:00:00",
+      "fact": {
+        "cls": "car",
+        "zone": "main_gate",
+        "colour": "white",
+        "make": "tata",
+        "base": "white Tata SUV at the main gate"
+      },
+      "dwell_s": 32,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "REPEAT_VEHICLE",
+      "severity": "MED",
+      "ts": "2026-12-10T15:00:00",
+      "drone_action": "CONTINUE_PATROL"
+    }
+  ],
+  "variants": [
+    [
+      "at the main gate, a white Tata SUV is spotted",
+      "monitoring a white Tata SUV situated by the main gate"
+    ],
+    [
+      "at the main gate, a white Tata SUV is spotted",
+      "monitoring a white Tata SUV situated by the main gate"
+    ],
+    [
+      "at the main gate, a white Tata SUV is spotted",
+      "monitoring a white Tata SUV situated by the main gate"
+    ]
+  ]
+}

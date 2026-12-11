@@ -1,0 +1,122 @@
+{
+  "gen_01_day_loiter": {
+    "requested": 2,
+    "rejected": 5,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_02_loiter_edge": {
+    "requested": 2,
+    "rejected": 6,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_03_night_person": {
+    "requested": 2,
+    "rejected": 6,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_04_night_edge": {
+    "requested": 2,
+    "rejected": 6,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_05_restricted": {
+    "requested": 2,
+    "rejected": 4,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_06_repeat_vehicle": {
+    "requested": 2,
+    "rejected": 4,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_07_similar_vehicles": {
+    "requested": 1,
+    "rejected": 0,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_08_low_battery_track": {
+    "requested": 2,
+    "rejected": 6,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 2
+  },
+  "gen_09_dropout": {
+    "requested": 2,
+    "rejected": 2,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_10_geofence": {
+    "requested": 1,
+    "rejected": 0,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_11_benign_day": {
+    "requested": 2,
+    "rejected": 1,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 0
+  },
+  "gen_12_animal_restricted": {
+    "requested": 2,
+    "rejected": 6,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 0
+  },
+  "gen_13_night_loiter": {
+    "requested": 2,
+    "rejected": 4,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "problems": [],
+    "alerts": 2
+  },
+  "gen_14_bicycle_restricted": {
+    "requested": 2,
+    "rejected": 2,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash",
+    "problems": [],
+    "alerts": 1
+  },
+  "gen_15_busy_day": {
+    "requested": 1,
+    "rejected": 0,
+    "fallback": 0,
+    "provider": "gemini:gemini-3.5-flash",
+    "problems": [],
+    "alerts": 2
+  }
+}

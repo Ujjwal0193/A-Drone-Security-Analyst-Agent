@@ -1,0 +1,44 @@
+{
+  "name": "gen_08_low_battery_track",
+  "seed": 1007,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T15:00:20",
+      "fact": {
+        "cls": "person",
+        "zone": "restricted_area",
+        "colour": "yellow",
+        "make": null,
+        "base": "woman in a yellow raincoat standing at the restricted area"
+      },
+      "dwell_s": 36,
+      "note": ""
+    }
+  ],
+  "battery_drop": [
+    "2026-12-10T15:00:08",
+    18.0
+  ],
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "LOW_BATTERY",
+      "severity": "HIGH",
+      "ts": "2026-12-10T15:00:08",
+      "drone_action": "RETURN_TO_DOCK"
+    },
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T15:00:20",
+      "drone_action": "RETURN_TO_DOCK"
+    }
+  ],
+  "variants": [
+    [
+      "person identified as woman in yellow raincoat stopped at restricted area"
+    ]
+  ]
+}

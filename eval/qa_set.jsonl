@@ -1,0 +1,15 @@
+{"q": "When was the low battery alert raised?", "any": ["16:40"]}
+{"q": "Was a bicycle seen today? When?", "any": ["16:40"]}
+{"q": "When did someone first go into the restricted area?", "any": ["09:20"]}
+{"q": "When was the first person seen at night?", "any": ["22:39"]}
+{"q": "When was the first repeat-vehicle alert?", "any": ["20:30"]}
+{"q": "What time does the recording start?", "any": ["08:12"]}
+{"q": "When was the red SUV first seen?", "any": ["10:30"]}
+{"q": "What time was the last frame recorded?", "any": ["23:10"]}
+{"q": "Who went on the library stairs?", "any": ["person", "people", "someone", "man", "woman"]}
+{"q": "Were any yellow cars or taxis seen?", "any": ["yellow", "taxi"]}
+{"q": "Was a bus seen today?", "absent": true}
+{"q": "Did a motorcycle come to the property?", "absent": true}
+{"q": "Was there a dog anywhere?", "absent": true}
+{"q": "Did a horse appear on the property?", "absent": true}
+{"q": "Was a purple car seen?", "absent": true}

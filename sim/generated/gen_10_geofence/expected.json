@@ -1,0 +1,10 @@
+{
+  "alerts": [
+    {
+      "rule_id": "GEOFENCE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T16:00:20",
+      "drone_action": "RETURN_TO_DOCK"
+    }
+  ]
+}

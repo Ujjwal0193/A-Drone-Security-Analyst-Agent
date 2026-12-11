@@ -1,0 +1,10 @@
+{
+  "alerts": [
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T16:30:00",
+      "drone_action": "TRACK"
+    }
+  ]
+}

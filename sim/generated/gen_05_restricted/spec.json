@@ -1,0 +1,36 @@
+{
+  "name": "gen_05_restricted",
+  "seed": 1004,
+  "incidents": [
+    {
+      "kind": "person",
+      "start": "2026-12-10T09:15:00",
+      "fact": {
+        "cls": "person",
+        "zone": "restricted_area",
+        "colour": "white",
+        "make": null,
+        "base": "woman in a white jacket waiting at the restricted area"
+      },
+      "dwell_s": 48,
+      "note": ""
+    }
+  ],
+  "battery_drop": null,
+  "dropout": null,
+  "drift": null,
+  "expected": [
+    {
+      "rule_id": "RESTRICTED_ZONE",
+      "severity": "HIGH",
+      "ts": "2026-12-10T09:15:00",
+      "drone_action": "TRACK"
+    }
+  ],
+  "variants": [
+    [
+      "woman in a white jacket loitering at the restricted zone",
+      "a woman in a white jacket waiting near the restricted area"
+    ]
+  ]
+}
