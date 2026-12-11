@@ -527,8 +527,77 @@ def s8() -> None:
         require(value >= target, f"{name} {value} < {target}")
         print(f"  ok {name} {value} >= {target}")
 
+S9_HEADINGS = (  # the brief's "what the report could include" list, plus spec and scaling
+    "Problem and feature spec",
+    "Approach and design",
+    "Assumptions",
+    "Tool choices",
+    "Testing",
+    "Results",
+    "Scalability",
+    "How I used AI",
+    "New tools",
+    "Next steps",
+)
+# Results-table label -> path in metrics.json. Every row must quote the file's value.
+S9_METRICS = {
+    "Alert precision, rules only": ("alerts_rules_only", "precision"),
+    "Alert recall, rules only": ("alerts_rules_only", "recall"),
+    "Alert precision, rules + triage": ("alerts_with_triage", "precision"),
+    "Alert recall, rules + triage": ("alerts_with_triage", "recall"),
+    "Action appropriateness": ("actions", "appropriate_rate"),
+    "Q&A accuracy, present objects": ("qa", "accuracy"),
+    "No-evidence rate, absent objects": ("qa", "no_evidence_rate_absent"),
+    "Rule-compiler accuracy": ("compiler", "accuracy"),
+    "Rule engine latency (ms/frame)": ("alerts_rules_only", "ms_per_frame"),
+    "Generated scenarios valid": ("generation", "valid"),
+}
 
-CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7, "s8": s8}
+
+def s9() -> None:
+    import json
+
+    from pypdf import PdfReader
+
+    md_path, pdf_path = ROOT / "report" / "report.md", ROOT / "report" / "report.pdf"
+    require(md_path.exists(), "report/report.md missing")
+    require(pdf_path.exists(), "report/report.pdf missing")
+    pages = PdfReader(pdf_path).pages
+    require(5 <= len(pages) <= 8, f"PDF has {len(pages)} pages, expected 5-8")
+    text = " ".join(" ".join((p.extract_text() or "").split()) for p in pages)
+    print(f"  ok PDF {len(pages)} pages")
+
+    missing = [h for h in S9_HEADINGS if h.lower() not in text.lower()]
+    require(not missing, f"headings missing from PDF text: {missing}")
+    print(f"  ok all {len(S9_HEADINGS)} section headings in the PDF")
+
+    md = md_path.read_text()
+    m = re.search(r"^## \d+\. Results$(.*?)^## ", md, re.M | re.S)
+    require(m is not None, "no '## N. Results' section in report.md")
+    results = m.group(1)
+    metrics = json.loads((ROOT / "eval" / "results" / "metrics.json").read_text())
+    for label, (section, field) in S9_METRICS.items():
+        row = re.search(rf"^\| {re.escape(label)} \| ([0-9.]+)", results, re.M)
+        require(row is not None, f"Results table has no row '{label}'")
+        quoted, actual = float(row.group(1)), float(metrics[section][field])
+        require(quoted == actual, f"'{label}': report says {quoted}, metrics.json {actual}")
+    print(f"  ok {len(S9_METRICS)} quoted metrics equal metrics.json")
+
+    images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", md)
+    require(images, "report references no images")
+    absent = [i for i in images if not (md_path.parent / i).exists()]
+    require(not absent, f"missing images: {absent}")
+    print(f"  ok {len(images)} referenced images exist")
+
+    url = re.search(r"Live app: (https://\S+\.streamlit\.app)", (ROOT / "README.md").read_text())
+    require(url is not None, "README has no live app URL")
+    require(url.group(1) in text.replace(" ", ""), "live app URL not in the PDF")
+    first = " ".join((pages[0].extract_text() or "").split()).replace(" ", "")
+    require(url.group(1) in first, "live app URL not on page 1")
+    print("  ok live app URL on page 1")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7, "s8": s8, "s9": s9}
 
 
 def main() -> int:

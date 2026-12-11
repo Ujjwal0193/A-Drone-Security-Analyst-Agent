@@ -16,8 +16,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "markdown>=3.11.4",
     "opencv-python-headless>=5.1.0.95",
     "pillow>=13.0.0",
+    "pypdf>=7.3.1",
     "pytest>=8",
     "ruff>=0.6",
 ]
