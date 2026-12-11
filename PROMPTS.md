@@ -126,3 +126,15 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 > [screenshot: AttributeError on /monitor after the push]
 - **Out:** diagnosed stale modules on Streamlit Cloud (code outside `app/` is not reloaded on push); user rebooted the app and the monitor worked.
 
+## S7 (cont.): monitor sync + private clips (2026-12-11 14:48 – 17:28 IST) · Claude Code · Opus 5.5 medium
+
+> [screenshot of the Live monitor] all the controls are not in sync with each other
+- **Out:** root cause: three independent clocks (browser video, a 1 s server tick, the Streamlit controls). Rebuilt the monitor as one browser player driven by the video's own time, with the feed and telemetry precomputed in Python; checked in headless Chromium.
+
+> I also have a 5060 nvidia gpu so can we use it for this project at this point to improve this project?
+- **Out:** advised not now: perception is cached and offline, the deployed app has no GPU, and a rerun would churn tests, cache and screenshots on deadline day.
+
+> I have added 3 videos … I want to show [night burglary] as the person entering the area/house at given restricted time. / no add those videos
+- **Out:** s13 at 22:39 main gate (NIGHT_PERSON), then s2 (daytime break-in, restricted strip) and s14 (owner's night clip). Asked before changing two checks: source URL → "private: who gave it" (user: neighbour's CCTV, show as-is) and the clip cap 10 → 12 (user: raise).
+- **Caught:** the rebuild stored clip paths as `clips/…` after the output folder moved; the S6 check failed, fixed at the source.
+

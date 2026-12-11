@@ -1,29 +1,28 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S7 Full dashboard + caches + redeploy ✅ (2026-12-11, 01:48 IST) · **Next session:** S7 (cont.) bug fixes listed by the user, then S8 → type `Start session S7 (cont.)` (Opus 5.5 · medium is fine), then `Start session S8.`
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). S8 is slotted Fri 13:30; still well ahead.
+- **Last session:** S7 (cont.) monitor sync fix + 3 private CCTV clips ✅ (2026-12-11, 14:48–17:28 IST) · **Next session:** S8 in full (user's decision) → type `Start session S8.` (Opus 5.5 · high ⇄ Sonnet 5.5 · medium)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 17:28 about 2 h are left, and S9 (report, never cut), S10 and the user's recording are still to do. S8 in full is ~1.5 h, so S8 must keep a hard stop and cut by plan §10.1 (generator size, then compiler back-test) to leave the report its time.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 
-- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (S7 build, rebooted and working) · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (b4c37d2 pushed; **reboot needed** before it serves the new day and clips) · Report: none yet · Video: none yet
 - **Blockers / open for the user:**
-  - The user has a list of bugs from the walkthrough: start S7 (cont.) with it.
-  - **After any push touching `core/`, `agent/` or `sim/`, reboot the app** (Manage app → ⋮ → Reboot): Cloud keeps old modules (S7 monitor broke until rebooted).
-  - Night clip (#4) still to come from the user (stock or own recording) → `data/clips_raw/` + source URL; then one manifest entry and a rebuild for NIGHT_PERSON/LOITER on video.
+  - **Reboot the app now** (Manage app → ⋮ → Reboot): `.streamlit/config.toml` (static serving), modules and `property.db` changed. Then check the Live monitor in incognito (s2, s13, s14 play; clock and alerts follow the video).
+  - After any push touching `core/`, `agent/`, `sim/` or `.streamlit/`, reboot the app.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
 - **For S8:**
-  - Demo rule for the video ("set your own alert"): e.g. "alert me when a bicycle is at the building entrance" (s8 has bicycles).
-  - Rules page is read-only (`app/views/rules.py`); the plain-English box goes there.
-  - Cached answers: `data/precomputed/answers.json` (rebuild: `uv run python scripts/precompute.py`, ~8 min, uses `.env`). App tests isolate both caches.
-  - Screenshots: `report/screenshots/` (9 PNGs). Rerun needs Chromium libs without sudo: `apt-get download libnspr4 libnss3 libasound2t64`, `dpkg -x` into a folder, `LD_LIBRARY_PATH=<folder> uv run --with playwright python scripts/screenshots.py`.
+  - Demo rule for the video: e.g. "alert me when a bicycle is at the building entrance" (s8 has bicycles). Rules page is read-only (`app/views/rules.py`).
+  - Rebuilding the day: `uv run --group perception python -m perception.run_offline` (~4 min, cached detections), then `uv run python scripts/precompute.py` (~8 min, `.env`).
+  - Screenshots: `report/screenshots/` (S7 cont. run, before s2/s13/s14 were added). Chromium libs: `apt-get download libnspr4 libnss3 libasound2t64`, `dpkg -x` into a folder, `LD_LIBRARY_PATH=<folder>/usr/lib/x86_64-linux-gnu uv run --with playwright python scripts/screenshots.py`.
 - **Key decisions:**
   - Free APIs only: Gemini 3.5 → Groq → template; local YOLO; Streamlit Community Cloud — plan §3
-  - Video day: 11 segments, composite property, simulated clock, s9/s12 disclosed replays of s1, synthetic telemetry with a scripted battery drop at 16:40:30 — `data/day_manifest.yaml`
-  - All footage shown publicly, including the owner's 5 recordings (user, 2026-12-11)
-  - s8 library stairs = restricted area (30 alerts, 1 incident); alerts carry `raised_at` (plan §4.2)
+  - Video day: 14 segments from 12 clips, 08:12–23:10, simulated clock, s9/s12 disclosed replays of s1, battery drop 16:40:30, 43 alerts — `data/day_manifest.yaml`
+  - Live monitor = one clock (the video) in a browser player (`app/monitor_player.html` + `app/player.py`); clips in `app/static/clips/`, `data/clips_annotated` is a symlink to them
+  - Private footage allowed with `private: <who gave it>` in `data/SOURCES.md`; s2/s13 neighbour CCTV of real intrusions shown unblurred with permission; s14 the owner's own (user, 2026-12-11)
+  - Clip cap in the S3 check raised 10 → 12 (user, 2026-12-11)
   - Rules for every event; LLM only on triggers and questions; code guards and the safety override win — plan §5.11
   - Vehicle re-ID only, τ = 0.995; parked cars matched by place — report/notes.md S6
   - Cuts so far: no property map, no semantic search, 15 generated scenarios, ~6-page report
@@ -188,3 +187,16 @@
 - **Problems / open issues:** user has bugs to list (S7 cont.); night clip pending; cached "When did the blue car come back?" names only 20:30, not 17:20; deferred minors: override badge assumes the blocking condition is still active, re-clicking a selected segment chip does nothing, paste box has no browser-side size cap. Human incognito check: monitor verified after a reboot; other pages pending the user's bug list.
 - **Next:** `Start session S7 (cont.)` with the user's bug list; fix test-first, push, reboot the app; then S8.
 
+### S7 (cont.): Monitor sync fix + private CCTV clips (2026-12-11, 14:48–17:28 IST)
+- **Model used:** Opus 5.5 · medium
+- **Goal:** Fix the user's walkthrough bugs on the deployed dashboard and keep S7 PASS.
+- **Done:**
+  - Live monitor rebuilt around one clock (the video): `app/monitor_player.html` (play/pause, 1/2/4/8×, segment pills, scrubber, clock, telemetry, alert feed, auto-advance), `app/player.py` (precomputed telemetry every 0.5 s and HTML-escaped feed snapshots per change), `app/views/monitor.py` (`st.iframe`); old server clock removed. Verified in headless Chromium: video 40.02 s ↔ clock 16:40:40 ↔ scrubber 309 at 8×; pause stops all; s1 → s3 hand-off.
+  - Clips moved to `app/static/clips/` (`data/clips_annotated` → symlink), `.streamlit/config.toml` enables static serving; `perception/run_offline.py` writes there and still records `clips_annotated/<id>.mp4`.
+  - New segments: s2 09:20 (`Burgulary video.mp4`, restricted strip under the window → 4 RESTRICTED_ZONE), s13 22:39 (`night burglary.mp4`, main gate → 3 NIGHT_PERSON), s14 23:10 (`night video.mp4`, driveway → 1 NIGHT_PERSON); zones, overlays, `data/SOURCES.md`; day rebuilt (43 alerts), answers re-precomputed (36/36 by agent), screenshots retaken.
+  - `core/manifest.py`: a source is a URL or `private: <who gave it>`; tests `tests/test_player.py`, `tests/test_manifest.py`; README, `app/common.py` label, known gaps.
+- **Check:** `uv run pytest -q && uv run python scripts/check.py s7` → PASS (472 passed; S3, S6, S7 PASS; origin/main b4c37d2)
+- **Decisions:** neighbour CCTV shown unblurred and counted as private sources (user); S3 clip cap raised 10 → 12 (user); old monitor tests moved to the player data (same assertions), the "page rerun doesn't advance the clock" test dropped with the server clock.
+- **Deviations from plan:** session ran ~2 h past S8's slot; S8 not started; GPU (RTX 5060) not used (perception cached, deploy has no GPU).
+- **Problems / open issues:** the app needs a reboot to serve the new day; screenshots predate s2/s13/s14; s13 footage skips ~3 min at 36 s (disclosed); first push hit HTTP 408 (fixed with `http.postBuffer`).
+- **Next:** reboot the app, then `Start session S8.` with a hard stop that leaves S9 its time.

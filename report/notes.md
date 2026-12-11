@@ -96,3 +96,8 @@
 - **AI review caught:** a fresh reviewer found the clock advancing on full-page reruns (at 20x the 20 s s12 highlight was skipped), an unbounded pasted scenario ("10:00" then "09:59" = 86,403 telemetry packets), and crashes on a stale cache and past-the-end positions; all fixed test-first.
 - **Deployment lesson:** Streamlit Community Cloud reruns pages on push but keeps already-imported modules from outside `app/`; the monitor failed with an AttributeError until the app was rebooted.
 
+## S7 (cont.)
+- **One clock:** the first monitor had three clocks (browser video, a server tick, the widgets) that drifted apart. The fix makes the video the clock and precomputes every alert-feed state (26 snapshots) and telemetry every 0.5 s (217 KB), so the browser only looks values up; the alert logic stays in tested Python.
+- **Real intrusions on video:** three private clips fill the gaps: s2 (daytime window break-in, restricted strip → 4 RESTRICTED_ZONE), s13 (night, through the main gate → 3 NIGHT_PERSON), s14 (night driveway → 1 NIGHT_PERSON). Day: 14 segments, 43 alerts. LOITER (60 s) and UNATTENDED_VEHICLE (15 min) still have no footage.
+- **Checks caught real problems:** the provenance check refused a clip with no URL (rule extended to named private sources, not removed); the S6 check found broken clip paths after the clip folder moved.
+
