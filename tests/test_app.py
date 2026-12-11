@@ -278,7 +278,11 @@ def test_a_replay_position_past_the_end_clamps_instead_of_crashing():
     at.query_params["t"] = "99999"
     at.run()
     assert not at.exception
-    assert _player_start(at) == 413.0
+    with common.day_index() as index:
+        from app import replay
+
+        total = replay.total_seconds(replay.spans(index.segments()))
+    assert _player_start(at) == float(total)
 
 
 def test_changing_recording_closes_the_frame_details():

@@ -76,7 +76,7 @@
 ## S3: Clips and the simulated day
 - Camera stillness is measured, not judged by eye: ORB matches with RANSAC give drift from the segment's first frame, limit 1% of frame width. It rejected the only drone clip (1.8%) until its first 4 s were trimmed (0.82%).
 - Two clips that looked usable from sampled frames measured as moving (22.6% and 1.08% drift).
-- Honest gaps for the report: no night footage, nobody waiting 60 s, composite "property" from 4 different places, replayed return visit, clips of 20–59 s.
+- Honest gaps for the report: night footage from two private clips (s13, s14) and a real daytime break-in (s2), all added in S7 cont., nobody waiting 60 s, composite "property" from 4 different places, replayed return visit, clips of 20–59 s.
 - Zones are drawn without a GUI: grid frame → polygons proposed by the agent → overlay PNG for human confirmation.
 
 ## S6: Offline perception and vehicle re-ID

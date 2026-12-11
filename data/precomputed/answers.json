@@ -2,23 +2,23 @@
  "version": 1,
  "answers": {
   "video_day::Summarise the day.": {
-   "answer": "Throughout the day from 08:12:00 to 20:30:19, the property recorded multiple object classes including cars, trucks, persons, and a bicycle. A total of 35 alerts were raised, notably including multiple high-severity restricted area incursions by persons at 16:40 and medium-severity repeat vehicle visits at the driveway around 20:30.",
+   "answer": "Throughout the day, the drone recorded multiple object classes including 365 cars, 203 people, 18 trucks, and 1 bicycle. A total of 43 alerts were raised, including restricted zone intrusions by persons (e.g., at 09:20 and 16:40), repeat vehicle visits, and nighttime person detections.",
    "citations": [
     {
      "frame_id": 1,
      "ts": "2026-12-10T08:12:00"
     },
     {
-     "frame_id": 2092,
-     "ts": "2026-12-10T20:30:19"
+     "frame_id": 104,
+     "ts": "2026-12-10T09:20:00"
     },
     {
-     "frame_id": 1365,
-     "ts": "2026-12-10T16:40:00"
+     "frame_id": 424,
+     "ts": "2026-12-10T10:30:00"
     },
     {
-     "frame_id": 1997,
-     "ts": "2026-12-10T20:30:00"
+     "frame_id": 1863,
+     "ts": "2026-12-10T16:40:35"
     }
    ],
    "no_evidence": false,
@@ -37,15 +37,19 @@
    ]
   },
   "video_day::What alerts were raised today?": {
-   "answer": "A total of 35 alerts were raised today, including multiple high-severity alerts for persons detected in the restricted area at 16:40 and medium-severity alerts for repeat vehicles at 20:30.",
+   "answer": "A total of 43 alerts were raised today, including multiple high-severity restricted area person detections, medium-severity repeat vehicle visits, and high-severity night person detections.",
    "citations": [
     {
-     "frame_id": 1365,
-     "ts": "2026-12-10T16:40:00"
+     "frame_id": 109,
+     "ts": "2026-12-10T09:20:01"
     },
     {
-     "frame_id": 1997,
+     "frame_id": 2317,
      "ts": "2026-12-10T20:30:00"
+    },
+    {
+     "frame_id": 2515,
+     "ts": "2026-12-10T22:39:19"
     }
    ],
    "no_evidence": false,
@@ -60,10 +64,14 @@
    ]
   },
   "video_day::When did the blue car come back?": {
-   "answer": "The blue car (V-001) came back to the driveway at 2026-12-10T20:30:00.",
+   "answer": "The blue car (V-001) returned at 17:20:00 and again at 20:30:00 in the driveway.",
    "citations": [
     {
-     "frame_id": 1997,
+     "frame_id": 1981,
+     "ts": "2026-12-10T17:20:00"
+    },
+    {
+     "frame_id": 2317,
      "ts": "2026-12-10T20:30:00"
     }
    ],
@@ -82,27 +90,37 @@
      "name": "count_objects",
      "args": {
       "cls": "car",
-      "start": "2026-12-10T17:00:00",
-      "end": "2026-12-10T20:30:20"
+      "end": "2026-12-10T23:10:09",
+      "start": "2026-12-10T08:12:00"
      }
     },
     {
      "name": "query_events",
      "args": {
-      "end": "2026-12-10T20:30:20",
-      "cls": "car",
+      "type": "ENTERED",
       "start": "2026-12-10T17:00:00",
-      "type": "ENTERED"
+      "end": "2026-12-10T23:10:09",
+      "cls": "car"
+     }
+    },
+    {
+     "name": "get_entity_history",
+     "args": {
+      "entity_id": "V-001"
      }
     }
    ]
   },
   "video_day::Who went on the library stairs?": {
-   "answer": "Pedestrians wearing backpacks were recorded walking near the library entrance on the stone walkway and stairs.",
+   "answer": "Pedestrians wearing backpacks and an elderly person were recorded walking near the library entrance stairs (frames 1815 and 2170).",
    "citations": [
     {
-     "frame_id": 1495,
+     "frame_id": 1815,
      "ts": "2026-12-10T16:40:26"
+    },
+    {
+     "frame_id": 2170,
+     "ts": "2026-12-10T18:35:19"
     }
    ],
    "no_evidence": false,
@@ -113,13 +131,14 @@
     {
      "name": "search_frames",
      "args": {
-      "text": "library stairs"
+      "text": "stairs"
      }
     },
     {
-     "name": "get_frame",
+     "name": "count_objects",
      "args": {
-      "frame_id": 1495
+      "end": "2026-12-10T23:10:09",
+      "start": "2026-12-10T08:12:00"
      }
     }
    ]
@@ -983,11 +1002,11 @@
  },
  "summary": {
   "video_day": {
-   "text": "Between 2026-12-10T08:12:00 and 2026-12-10T20:30:20, multiple vehicles, persons, and a bicycle were detected, including repeat vehicle visits and restricted zone alerts.",
+   "text": "A bicycle first appeared at 16:40:35 in frame 1863.",
    "citations": [
     {
-     "frame_id": 1,
-     "ts": "2026-12-10T08:12:00"
+     "frame_id": 1863,
+     "ts": "2026-12-10T16:40:35"
     }
    ],
    "mode": "agent",
@@ -999,23 +1018,73 @@
    {
     "alert": {
      "alert_id": "AL-0001",
+     "ts": "2026-12-10T09:20:01",
+     "rule_id": "RESTRICTED_ZONE",
+     "severity": "HIGH",
+     "entity_id": "P-002",
+     "zone": "restricted_area",
+     "reason": "Unknown person P-002 entered and dwelled in the restricted_area without authorization at 09:20.",
+     "drone_action": "TRACK(P-002)",
+     "human_action": "DISPATCH_GUARD",
+     "evidence_frames": [
+      109,
+      111,
+      415
+     ],
+     "status": "open",
+     "source": "agent",
+     "overridden_by_safety": false,
+     "message": "Person detected at restricted area, 09:20.",
+     "incident_id": "I-001",
+     "raised_at": "2026-12-10T09:20:01"
+    },
+    "mode": "agent",
+    "guards": [],
+    "confidence": 1.0,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": [
+     {
+      "name": "get_entity_history",
+      "args": {
+       "entity_id": "P-002"
+      }
+     },
+     {
+      "name": "query_events",
+      "args": {
+       "start": "2026-12-10T09:15:00",
+       "end": "2026-12-10T09:25:00"
+      }
+     },
+     {
+      "name": "get_drone_state",
+      "args": {
+       "ts": "2026-12-10T09:20:01"
+      }
+     }
+    ]
+   },
+   {
+    "alert": {
+     "alert_id": "AL-0005",
      "ts": "2026-12-10T16:40:00",
      "rule_id": "RESTRICTED_ZONE",
      "severity": "HIGH",
-     "entity_id": "P-022",
+     "entity_id": "P-026",
      "zone": "restricted_area",
-     "reason": "An unknown person entered the restricted area without authorization (frames 1365, 1367).",
-     "drone_action": "TRACK(P-022)",
+     "reason": "An unknown person (P-026) entered the restricted area at 16:40 as shown in frame 1685.",
+     "drone_action": "TRACK(P-026)",
      "human_action": "DISPATCH_GUARD",
      "evidence_frames": [
-      1365,
-      1367
+      1685,
+      1687,
+      1708
      ],
      "status": "open",
      "source": "agent",
      "overridden_by_safety": false,
      "message": "Person detected at restricted area, 16:40.",
-     "incident_id": "I-001",
+     "incident_id": "I-002",
      "raised_at": "2026-12-10T16:40:00"
     },
     "mode": "agent",
@@ -1026,15 +1095,15 @@
      {
       "name": "get_entity_history",
       "args": {
-       "entity_id": "P-022"
+       "entity_id": "P-026"
       }
      },
      {
       "name": "query_events",
       "args": {
        "end": "2026-12-10T16:45:00",
-       "start": "2026-12-10T16:35:00",
-       "entity_id": "P-022"
+       "entity_id": "P-026",
+       "start": "2026-12-10T16:35:00"
       }
      },
      {
@@ -1046,36 +1115,37 @@
      {
       "name": "get_frame",
       "args": {
-       "frame_id": 1367
+       "frame_id": 1685
       }
      }
     ]
    },
    {
     "alert": {
-     "alert_id": "AL-0032",
+     "alert_id": "AL-0036",
      "ts": "2026-12-10T20:30:00",
      "rule_id": "REPEAT_VEHICLE",
      "severity": "MED",
      "entity_id": "V-001",
      "zone": "driveway",
-     "reason": "Entity V-001 (blue SUV) made multiple visits to the driveway throughout the day, returning for its third visit at 20:30 (frames 1997, 1999).",
-     "drone_action": "TRACK(V-001)",
+     "reason": "Unknown vehicle V-001 has made 3 visits to the driveway within 24 hours, as observed in frames 2317 and 2320.",
+     "drone_action": "ZOOM(V-001)",
      "human_action": "NOTIFY_OWNER",
      "evidence_frames": [
-      1997,
-      1999
+      2317,
+      2319,
+      2320
      ],
      "status": "open",
      "source": "agent",
      "overridden_by_safety": false,
      "message": "Blue car back for visit 3 at driveway, 20:30.",
-     "incident_id": "I-003",
+     "incident_id": "I-004",
      "raised_at": "2026-12-10T20:30:00"
     },
     "mode": "agent",
     "guards": [],
-    "confidence": 0.9,
+    "confidence": 0.95,
     "provider": "gemini:gemini-3.5-flash-lite",
     "tool_calls": [
      {
@@ -1087,9 +1157,9 @@
      {
       "name": "query_events",
       "args": {
-       "end": "2026-12-10T20:30:20",
-       "start": "2026-12-10T08:12:00",
-       "entity_id": "V-001"
+       "entity_id": "V-001",
+       "end": "2026-12-10T20:35:00",
+       "start": "2026-12-10T08:12:00"
       }
      },
      {
@@ -1099,9 +1169,108 @@
       }
      },
      {
+      "name": "search_frames",
+      "args": {
+       "end": "2026-12-10T20:35:00",
+       "text": "blue car driveway",
+       "start": "2026-12-10T20:25:00"
+      }
+     }
+    ]
+   },
+   {
+    "alert": {
+     "alert_id": "AL-0040",
+     "ts": "2026-12-10T22:39:19",
+     "rule_id": "NIGHT_PERSON",
+     "severity": "HIGH",
+     "entity_id": "P-200",
+     "zone": "main_gate",
+     "reason": "An unknown person arrived at the main gate at night and is not whitelisted, as shown in frame 2515.",
+     "drone_action": "HOLD_OVER(main_gate) + ZOOM(P-200)",
+     "human_action": "DISPATCH_GUARD",
+     "evidence_frames": [
+      2515,
+      2517,
+      2531
+     ],
+     "status": "open",
+     "source": "agent",
+     "overridden_by_safety": false,
+     "message": "Person seen at night at main gate, 22:39.",
+     "incident_id": "I-005",
+     "raised_at": "2026-12-10T22:39:19"
+    },
+    "mode": "agent",
+    "guards": [],
+    "confidence": 0.95,
+    "provider": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": [
+     {
+      "name": "get_entity_history",
+      "args": {
+       "entity_id": "P-200"
+      }
+     },
+     {
+      "name": "query_events",
+      "args": {
+       "start": "2026-12-10T22:30:00",
+       "end": "2026-12-10T22:45:00",
+       "entity_id": "P-200"
+      }
+     },
+     {
+      "name": "get_drone_state",
+      "args": {
+       "ts": "2026-12-10T22:39:19"
+      }
+     },
+     {
       "name": "get_frame",
       "args": {
-       "frame_id": 1999
+       "frame_id": 2515
+      }
+     }
+    ]
+   },
+   {
+    "alert": {
+     "alert_id": "AL-0043",
+     "ts": "2026-12-10T23:10:00",
+     "rule_id": "NIGHT_PERSON",
+     "severity": "HIGH",
+     "entity_id": "P-203",
+     "zone": "driveway",
+     "reason": "Unknown person detected at night in driveway with no whitelist tag (frames 2705, 2707).",
+     "drone_action": "HOLD_OVER(driveway) + ZOOM(P-203)",
+     "human_action": "DISPATCH_GUARD",
+     "evidence_frames": [
+      2705,
+      2707
+     ],
+     "status": "open",
+     "source": "agent",
+     "overridden_by_safety": false,
+     "message": "Person seen at night at driveway, 23:10.",
+     "incident_id": "I-006",
+     "raised_at": "2026-12-10T23:10:00"
+    },
+    "mode": "agent",
+    "guards": [],
+    "confidence": 0.97,
+    "provider": "groq:openai/gpt-oss-120b",
+    "tool_calls": [
+     {
+      "name": "get_entity_history",
+      "args": {
+       "entity_id": "P-203"
+      }
+     },
+     {
+      "name": "get_drone_state",
+      "args": {
+       "ts": "2026-12-10T23:10:00"
       }
      }
     ]

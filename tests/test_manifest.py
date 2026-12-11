@@ -105,3 +105,18 @@ def test_perimeter_line_must_be_inside_the_frame(tmp_path):
 def test_zones_must_be_drawn_on_the_segments_first_frame(tmp_path):
     data = project(tmp_path, segments=[{**SEGMENT, "clip_start_s": 5}])
     assert any("ref_s" in p for p in problems(data))
+
+
+@pytest.mark.parametrize(
+    ("sources", "ok"),
+    [
+        ("https://x.example/a a.mp4", True),
+        ("a.mp4 | private: CCTV of the owner's neighbour, given to the owner", True),
+        ("a.mp4 | private: ", False),  # a private source must say who gave it
+        ("a.mp4 | from somewhere", False),
+        ("https://x.example/b b.mp4", False),
+    ],
+)
+def test_every_clip_names_its_source(tmp_path, sources, ok):
+    found = problems(project(tmp_path, sources=sources))
+    assert (not any("no source" in p for p in found)) == ok

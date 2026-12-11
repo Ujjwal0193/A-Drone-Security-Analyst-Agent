@@ -10,6 +10,14 @@ segments:
     property_start: "08:12:00"
     camera_zone: driveway
     label: "Morning: vehicles on the driveway"
+  - id: s2
+    clip: clips_raw/Burgulary video.mp4
+    clip_start_s: 56
+    clip_end_s: 120
+    property_start: "09:20:00"
+    camera_zone: building_entrance
+    label: "Morning: two people at the back window"
+    note: "neighbour's camera; the strip along the wall under the window is marked as a restricted area"
   - id: s3
     clip: clips_raw/Video Project 1.mp4
     clip_start_s: 0
@@ -93,6 +101,22 @@ segments:
     camera_zone: driveway
     label: "Replayed footage of s1: simulated third visit"
     replay_of: s1
+  - id: s13
+    clip: clips_raw/night burglary.mp4
+    clip_start_s: 120
+    clip_end_s: 177
+    property_start: "22:39:00"
+    camera_zone: main_gate
+    label: "Night: a person comes in through the main gate"
+    note: "neighbour's camera, its own clock reads 22:39-22:43; the footage skips about 3 min at 36 s in"
+  - id: s14
+    clip: clips_raw/night video.mp4
+    clip_start_s: 0
+    clip_end_s: 10
+    property_start: "23:10:00"
+    camera_zone: driveway
+    label: "Night: a person by the car on the driveway"
+    note: "the owner's own night-vision camera; its clock reads 20:41, the property clock is simulated"
 # Simulated telemetry faults (the telemetry is synthetic): the battery is set to `level` at `at`.
 battery_drops:
   - at: "16:40:30"
@@ -117,8 +141,7 @@ reid_checks:
     a: {segment: s1, at_s: 5, point: [405, 540]}
     b: {segment: s6, at_s: 6, point: [1245, 705]}
 known_gaps:
-  - "No night footage: night alerts are shown on the text scenarios only."
   - "Nobody stays in place for 60 s: LOITER is shown on the text scenarios only."
   - "No door is visible in s8: its zone is the steps and walkway in front of the building; the stairs are marked restricted."
   - "s10 and s11 carry the camera's own 2012 date stamp: the property clock is simulated."
-  - "No main gate on video: UNATTENDED_VEHICLE (gate only) cannot fire on the video day."
+  - "The main gate is on video only at night (s13): UNATTENDED_VEHICLE (gate, 15 min) cannot fire on the video day."

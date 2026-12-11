@@ -10,8 +10,11 @@ The app has seven pages: **Start here**, **Live monitor** (the simulated patrol 
 its clips, alerts and telemetry), **Timeline and search**, **Ask the agent**, **Scenario runner**
 (built-in text scenarios, or paste your own), **Rules** and **About and evaluation**.
 
-The video day is a composite: 11 segments from 9 stock and screen-recorded clips on one simulated
-clock, with synthetic telemetry. Segments s9 and s12 replay s1 to show return visits (disclosed).
+The video day is a composite: 14 segments from 12 clips (stock footage, screen recordings, a
+neighbour's home CCTV and the owner's own night camera) on one simulated clock, with synthetic telemetry. Segments s9 and s12 replay
+s1 to show return visits (disclosed). s2 and s13 are real
+intrusions on a neighbour's CCTV (a window break-in by day, a person through the gate at night),
+and s14 is the owner's night camera: they raise restricted-area and night-person alerts on video.
 
 ## Run it
 

@@ -5,8 +5,8 @@
   "same": "parked in the same spot of the same camera in two segments (no replays)",
   "different": "two same-class vehicles on screen together, boxes not overlapping"
  },
- "vehicle_tracks": 426,
- "with_embedding": 410,
+ "vehicle_tracks": 427,
+ "with_embedding": 411,
  "labelled_pairs": [
   {
    "name": "the blue SUV of s1 is recognised in the replayed segment",
@@ -113,77 +113,77 @@
  "gallery": [
   {
    "tau": 0.6,
-   "entities": 271,
+   "entities": 272,
    "returning_entities": 21,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.7,
-   "entities": 284,
+   "entities": 285,
    "returning_entities": 18,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.8,
-   "entities": 317,
+   "entities": 318,
    "returning_entities": 14,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.85,
-   "entities": 330,
+   "entities": 331,
    "returning_entities": 13,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.9,
-   "entities": 346,
+   "entities": 347,
    "returning_entities": 7,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.95,
-   "entities": 364,
+   "entities": 365,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.97,
-   "entities": 376,
+   "entities": 377,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.98,
-   "entities": 382,
+   "entities": 383,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.99,
-   "entities": 383,
+   "entities": 384,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.995,
-   "entities": 383,
+   "entities": 384,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0
   },
   {
    "tau": 0.999,
-   "entities": 383,
+   "entities": 384,
    "returning_entities": 4,
    "false_merges": 0,
    "false_splits": 0

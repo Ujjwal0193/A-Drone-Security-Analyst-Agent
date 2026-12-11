@@ -315,7 +315,7 @@ def render_clips(day, footages, result, out: Path) -> dict[str, str]:
             boxes,
             banner,
         )
-        clips[s.id] = f"{out.name}/{s.id}.mp4"
+        clips[s.id] = f"clips_annotated/{s.id}.mp4"  # data/clips_annotated links to `out`
     return clips
 
 
@@ -391,7 +391,7 @@ def main(argv: list[str] | None = None) -> int:
 
     thumbs, captions, refs, plain = pictures_and_captions(footages, result, reader, DATA / "thumbs")
     lap("thumbnails_and_captions")
-    clips_dir = DATA / "clips_annotated"
+    clips_dir = ROOT / "app" / "static" / "clips"  # served to the live monitor
     if args.no_clips:
         clips = {s.id: f"clips_annotated/{s.id}.mp4" for s in day.segments}
     else:

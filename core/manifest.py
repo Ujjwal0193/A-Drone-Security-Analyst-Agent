@@ -1,6 +1,7 @@
 """The simulated patrol day (plan §2.2, §5.0) and the checks that keep it honest."""
 
 import json
+import re
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Literal
@@ -115,6 +116,14 @@ def schedule_problems(day: DayManifest) -> list[str]:
     return found
 
 
+PRIVATE = re.compile(r"private:\s*\w")
+
+
+def _names_source(line: str) -> bool:
+    """A web page, or footage that is not online: `private: <who gave it>`."""
+    return "https://" in line or bool(PRIVATE.search(line))
+
+
 def problems(data_dir: Path, clips: dict[str, tuple[float, int, int]]) -> list[str]:
     """Everything wrong with the day. `clips` maps a clip path to (duration_s, width, height)."""
     day = load_manifest(data_dir / "day_manifest.yaml")
@@ -154,8 +163,8 @@ def problems(data_dir: Path, clips: dict[str, tuple[float, int, int]]) -> list[s
 
     for clip in zone_files:
         name = Path(clip).name
-        if not any(name in line and "https://" in line for line in sources):
-            found.append(f"{name}: no source URL in SOURCES.md")
+        if not any(name in line and _names_source(line) for line in sources):
+            found.append(f"{name}: no source URL (or private: who gave it) in SOURCES.md")
         if not (data_dir / "zones" / f"{Path(clip).stem}.json").is_file():
             found.append(f"{name}: no zone file")
     # every zone file is checked, including any the manifest no longer uses

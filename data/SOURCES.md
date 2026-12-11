@@ -1,6 +1,6 @@
 # Video sources
 
-Stock footage and screen recordings, collected 2026-12-10. The raw files are not committed (`data/clips_raw/`).
+Stock footage, screen recordings and three private CCTV recordings, collected 2026-12-10 and 2026-12-11. The raw files are not committed (`data/clips_raw/`).
 The page URLs and licences are as recorded at download time.
 
 | File | Source page | Licence | Used in |
@@ -14,7 +14,10 @@ The page URLs and licences are as recorded at download time.
 | Video Project 3.mp4 | https://www.youtube.com/watch?v=U7HRKjlXK-Y (screen recording; Supercircuits car park camera demo) | Recorded by the project owner, who holds the licence (owner's statement, 2026-12-11); use: study and professional purposes | s7 |
 | Video Project1.mp4 | https://www.youtube.com/watch?v=GJNjaRJWVP8 (screen recording) | Recorded by the project owner, who holds the licence (owner's statement, 2026-12-11); use: study and professional purposes | s10 |
 | Video Project.mp4 | https://www.youtube.com/watch?v=GJNjaRJWVP8 (screen recording) | Recorded by the project owner, who holds the licence (owner's statement, 2026-12-11); use: study and professional purposes | s11 |
+| night burglary.mp4 | private: home CCTV feed of the project owner's neighbour, given to the owner (not online) | Shared by the neighbour for this project (owner's statement, 2026-12-11) | s13 |
+| Burgulary video.mp4 | private: home CCTV of the project owner's neighbour, given to the owner (not online) | Shared by the neighbour for this project (owner's statement, 2026-12-11) | s2 |
+| night video.mp4 | private: recorded by the project owner on their own camera (not online) | The owner's own recording (owner's statement, 2026-12-11) | s14 |
 
-The footage shows recognisable people. No real person is presented as an intruder or suspect.
+The footage shows recognisable people. s2 (Burgulary video.mp4) and s13 (night burglary.mp4) present people as intruders: they are real intrusions recorded by the neighbour's own CCTV cameras, shown here, unblurred, with the neighbour's permission (owner's statement, 2026-12-11), standing in for the drone's view. s14 is the owner's own recording. No person in the other clips is presented as an intruder or suspect.
 
 The 5 screen recordings are used for this study assignment only, within the terms above. The owner asked that this footage is not shown publicly without their approval.

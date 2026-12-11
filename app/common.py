@@ -83,7 +83,7 @@ def day_index() -> Index:
 
 
 def _recordings() -> dict[str, str]:
-    names = {VIDEO_DAY: "Video day (simulated patrol, 08:12-20:30)"}
+    names = {VIDEO_DAY: "Video day (simulated patrol, 08:12-23:10)"}
     for name in scenario_names():
         names[name] = f"Text scenario: {name.replace('_', ' ')}"
     return names
