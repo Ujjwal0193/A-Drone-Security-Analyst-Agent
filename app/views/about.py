@@ -6,11 +6,23 @@ from app import common
 from core.manifest import load_manifest
 
 common.header("About and evaluation")
+st.subheader("Feature spec")
 st.markdown(
-    "The agent reads camera frames and drone telemetry, logs what it sees, raises alerts with "
-    "a recommended action, and answers questions with the frames that back each answer."
+    "**Value to a property owner:** one drone watches the whole property every day, and the "
+    "owner gets only what matters: a short list of alerts, each with a reason, evidence frames "
+    "and a recommended drone and human action, plus answers to questions like *\"did the blue "
+    "pickup come back?\"* without watching hours of video."
 )
-st.subheader("How it works")
+st.markdown(
+    "**Key requirements**\n"
+    "1. **Alert in real time with a reason and an action**, from rules the owner can read and "
+    "write in plain English; drone safety (battery, geofence) always wins.\n"
+    "2. **Remember everything, frame by frame:** every object logged with time and place, "
+    "searchable by time or object, vehicles recognised across visits.\n"
+    "3. **Never make things up:** answers cite real frames or say *no evidence*; it keeps "
+    "working without an AI model (rules plus templates)."
+)
+st.subheader("Architecture")
 st.graphviz_chart(
     r"""
 digraph {

@@ -154,3 +154,6 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > 1. Recheck everything by a fresh agent … 2. Make the web UI better: simple, optimized and professional, less white space and simple English
 - **Out:** a background reviewer agent (read-only) checked the brief against the code; meanwhile a 20-min UI pass (compact CSS, plainer copy, eval metrics on About). Acted on the review's top gap: the cached video summary got an alert-count guard; the capped count (25 vs 43) was caught while fixing it. Other review items went to the report notes.
+
+> After the reboot also the UI looks exactly the same. I want a UI that is very simple to use and navigate, with instructions in a column on each page … make sure "What we expect you to produce" and "What the output should look like" are done properly in the UI … the Start page is not that appealing.
+- **Out:** Start rebuilt as an evaluator's guide: live numbers, the AI summary, the brief's three outputs live in its exact formats (log line, alert line, "show all truck events"), and 9 cards mapping each "What we expect you to produce" item (and the brownie points) to the page that shows it. A "How to use this page" guide in the sidebar of every page. About gained the Feature spec. Time-capped at 18:50 to protect the report.

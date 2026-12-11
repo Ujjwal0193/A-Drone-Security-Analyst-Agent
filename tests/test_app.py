@@ -68,9 +68,13 @@ def test_missing_keys_show_the_degraded_badge(page):
 
 
 def test_the_start_page_explains_real_vs_simulated():
-    headings = [h.value for h in run_page("views/start.py").subheader]
-    assert "Real vs simulated" in headings
-    assert "Quick tour" in headings
+    at = run_page("views/start.py")
+    assert not at.exception
+    assert "What is real and what is simulated" in [e.label for e in at.expander]
+    assert "What the brief asks for, and where to find it" in [h.value for h in at.subheader]
+    code = "\n".join(c.value for c in at.code)
+    assert "spotted at main gate" in code and "loitering at main gate" in code
+    assert "truck events in total" in code
 
 
 def test_rules_page_lists_the_twelve_builtin_rules():

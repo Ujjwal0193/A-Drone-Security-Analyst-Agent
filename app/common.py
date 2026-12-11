@@ -64,8 +64,53 @@ def chain() -> Chain:
     return st.session_state["chain"]
 
 
+GUIDES = {
+    "Start here": [
+        "Read the one-line AI summary of the day.",
+        "The three boxes show the brief's outputs (logs, alerts, indexed frames), live.",
+        "Each card below matches a line of the brief; click it to see it working.",
+        "Short on time? Open **Live monitor** and play s8 at 16:40.",
+    ],
+    "Live monitor": [
+        "Press **play** on the video, or pick a segment.",
+        "Alerts appear on the right when the system raised them.",
+        "Try **s8 at 16:40**: low battery makes the drone return to dock.",
+    ],
+    "Timeline and search": [
+        "Pick a recording at the top.",
+        "**Frames:** type an object (e.g. `truck`) or a time range.",
+        "Click a frame to see its detections and telemetry.",
+        "**Events** is the log; **Vehicles** shows return visits.",
+    ],
+    "Ask the agent": [
+        "Pick a recording.",
+        "Click a suggested question, or type your own.",
+        "Each answer cites frames; open **Tool calls** to see what it looked up.",
+    ],
+    "Scenario runner": [
+        "Pick a built-in scenario (e.g. **night_intrusion**) and run it.",
+        "Compare the alerts raised with the expected ones.",
+        "Or choose **Paste your own** and write frames like `00:01 person at main gate`.",
+    ],
+    "Rules": [
+        "The table lists the 12 built-in rules.",
+        "Type a rule in plain English and press **Compile**.",
+        "Check the back-test, then **Enable** it and try it on a scenario.",
+    ],
+    "About and evaluation": [
+        "Feature spec and architecture are at the top.",
+        "Measured results are under **Evaluation**.",
+        "Video sources and known gaps are in the expanders.",
+    ],
+}
+
+
 def header(title: str) -> None:
     st.title(title)
+    if steps := GUIDES.get(title if title in GUIDES else "Start here" if "Agent" in title else ""):
+        with st.sidebar:
+            st.markdown("#### How to use this page")
+            st.markdown("\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1)))
     if chain().status == "degraded":
         st.warning(
             "Degraded mode: no language model is available, so answers come from templates. "
@@ -101,6 +146,10 @@ def scenario_db(name: str) -> Path:
     if not path.exists():
         ingest(SCENARIO_DIR / name, path)
     return path
+
+
+def scenario_index(name: str) -> Index:
+    return Index(scenario_db(name))
 
 
 RECORDINGS = _recordings()  # key -> label; the video day first
