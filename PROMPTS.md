@@ -157,3 +157,16 @@ This feeds report §10 ("How I used AI") and the process part of the video. One 
 
 > After the reboot also the UI looks exactly the same. I want a UI that is very simple to use and navigate, with instructions in a column on each page … make sure "What we expect you to produce" and "What the output should look like" are done properly in the UI … the Start page is not that appealing.
 - **Out:** Start rebuilt as an evaluator's guide: live numbers, the AI summary, the brief's three outputs live in its exact formats (log line, alert line, "show all truck events"), and 9 cards mapping each "What we expect you to produce" item (and the brownie points) to the page that shows it. A "How to use this page" guide in the sidebar of every page. About gained the Feature spec. Time-capped at 18:50 to protect the report.
+
+## S9: Report PDF (2026-12-11, 18:32–18:55 IST) · Claude Code · Opus 5.5 · high
+> start session 9
+- **Out:** S9 check written first (failed), then `report/report.md` + PDF via headless Chrome, architecture diagram, 6 pages, `S9 PASS`. Fact-checking against the code fixed 3 draft errors (tool count, human actions, loiter time).
+
+> In the report, make the spacing correct, use simple english which is easy to understand by anyone, humanize the report. Don't add any of the context of the conversation between us. The report should be professional. Tell me first that do we need to add section 10 and 11?
+- **Out:** checked the brief: both "AI tool usage" and "New tools" are asked for, so kept. Rewrote in plain English, more spacing, tables split by row, screenshots side by side.
+
+> Are we matching what they asked? [the brief's "what the report could include" list]
+- **Out:** a gap table: CLIP vs BLIP missing, emergency scenarios not named, few examples of agent recommendations, "new tools" guessed.
+
+> Add what was not there and remove which you think is extra and they have not asked for. New for me - CLIP, Bytetrack, working on streamlit.
+- **What I changed:** restructured to the brief's list (10 sections), added CLIP row + main settings, emergency table, captions and an agent-recommendation table; removed the separate edge-case section and extra detail; §9 now names my real new tools.

@@ -1,30 +1,28 @@
 # Work Done: Drone Security Analyst Agent
 
 ## Current status
-- **Last session:** S8 (cont.) review + summary fix + evaluator UI ✅ (2026-12-11, 17:57–18:27 IST) · **Next session:** S9 report → type `Start session S9.` (Opus 5.5 · high)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 18:27 about 1 h is left: S9 (report, never cut) first, then S10 (keep it minimal) and the user's recording.
+- **Last session:** S9 report ✅ (2026-12-11, 18:32–18:55 IST) · **Next session:** S10 video prep + final QA → type `Start session S10.` (keep it minimal)
+- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 18:55 about 35 min are left: S10 minimum is a final live-app check, the submission links and the user's recording.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ |
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ |
 
-- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app (**reboot needed** after push `cacb740`) · Report: none yet · Video: none yet
+- **Live links:** App: https://a-drone-security-analyst-agent-cymeueqbq6ihslwpua75hf.streamlit.app · Report: `report/report.pdf` (6 pages, in the repo) · Video: none yet
 - **Blockers / open for the user:**
-  - **Reboot the app** after `cacb740`, then check Start in incognito (5 numbers, AI summary, 3 output boxes, 9 cards; sidebar "How to use this page"). Rules page verified live on 93ec9ec.
+  - Reboot the app if not yet done since `cacb740`, then check Start in incognito.
+  - Read report §8 (How I used AI) and §9 (New tools) once: they are written in your voice.
   - The app sleeps after 12 h without traffic: open it daily during the review window.
-- **For S9 (report):**
-  - Eval numbers and failure analysis: `report/notes.md` § S8 and `eval/results/metrics.md`. Latency: use the first-run numbers (triage 4.6 s, Q&A 6.2 s, engine 0.33 ms/frame).
-  - Prompts: `PROMPTS.md`. Screenshots: `report/screenshots/` (current UI, retaken 18:26). Feature spec text: About page (`app/views/about.py`).
-  - Review findings to cover: feature spec + architecture, the brief's output formats, the AI-generated component (compiler 0.93), emergencies, re-ID across visits, scaling (25%) — report/notes.md "Pre-S9 review".
+  - Optional tidy-up: `report/figures/rules.png` and `scenarios.png` are committed but unused.
+- **For S10:** video script is plan §12; the report's §2 diagram, §5 emergency table and §6 agent-recommendation table are ready-made talking points. Rebuild the PDF after any edit: `uv run python scripts/build_report.py`, then `check.py s9`.
 - **Key decisions:**
   - Free APIs only: Gemini 3.5 → Groq → template; local YOLO; Streamlit Community Cloud — plan §3
   - Video day: 14 segments from 12 clips, 08:12–23:10, 43 alerts — `data/day_manifest.yaml`
-  - Live monitor = one clock (the video) in a browser player — `app/monitor_player.html`
-  - Private footage allowed with `private: <who gave it>` in `data/SOURCES.md` (user)
   - Rules for every event; LLM only on triggers, questions and owner rules; code guards and the safety override win — plan §5.11
   - Generated suite: ground truth from the code spec, LLM paraphrases only, word-list validator — plan §2.4
   - Vehicle re-ID only, τ = 0.995 — report/notes.md S6
-  - Cuts so far: no property map, no semantic search, 15 generated scenarios, no detection spot-check, ~6-page report
+  - Report follows the brief's "what the report could include" list (not plan §11), plus feature spec and scalability — `report/report.md`
+  - Cuts so far: no property map, no semantic search, 15 generated scenarios, no detection spot-check, 6-page report
 
 ## Session log
 
@@ -231,3 +229,18 @@
 - **Deviations from plan:** extra UI session not in SESSIONS.md (user's request); S9 starts ~18:30 instead of 15:00
 - **Problems / open issues:** the app needs a reboot after `cacb740`; ~1 h left for S9, S10 and the recording
 - **Next:** reboot the app, then `Start session S9.` and write the report first (never cut).
+
+### S9: Report PDF (2026-12-11)
+- **Model used:** Opus 5.5 · high
+- **Goal:** A short, evidence-backed PDF that lets an evaluator understand what was built, why, how well it works, and how you worked with AI.
+- **Done:**
+  - `scripts/check.py`: new `s9` check (written first, failed, then passed): PDF 5–8 pages, 10 section headings in the PDF text, 10 quoted metrics equal `metrics.json`, referenced images exist, live URL on page 1.
+  - `report/report.md` → `report/report.pdf` (6 pages): problem/feature spec, approach and design (5 decisions), assumptions, tool choices (incl. CLIP vs BLIP, main settings), testing (dynamic inputs, emergency table), results (metrics, captions, agent-recommendation table, misses), scalability, AI usage, new tools (CLIP, ByteTrack, Streamlit), next steps.
+  - `report/figures/`: architecture diagram (Mermaid rendered by headless Chrome), cropped monitor and ask screenshots.
+  - `scripts/build_report.py`: markdown → HTML (python-markdown, `md_in_html`) → PDF with Windows Chrome `--print-to-pdf`; `markdown` and `pypdf` added as dev dependencies.
+- **Check:** `uv run python scripts/check.py s9` → PASS (`S9 PASS`, 6 pages); `uv run pytest -q` → 506 passed
+- **Decisions:** PDF via headless Chrome — no pandoc/weasyprint system libraries on WSL, Chrome already installed; report structure switched from plan §11 to the brief's own list at the user's request, keeping feature spec and scalability (25% of the grade); S9 check headings updated to match (metric checks unchanged).
+- **Deviations from plan:** report has 10 sections instead of 12 (edge cases folded into the emergency-scenario table; event builder and agent design folded into "Approach and design"). Plain English rewrite requested by the user.
+- **Problems / open issues:** §8–§9 written in the user's voice from the logs; user to read once. Two unused figures committed. Fact checks while writing caught 3 errors in the first draft (5 vs 7 agent tools, wrong human-action list, loiter 60 s vs 120 s).
+- **Next:** `Start session S10.` — final live-app check, then record the video.
+

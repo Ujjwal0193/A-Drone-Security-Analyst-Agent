@@ -148,3 +148,8 @@ Rule compiler: owner rules can't be CRITICAL or use actions outside the vocabula
 - A fresh reviewer agent checked the brief against the code. It found the cached one-line video summary was useless ("A bicycle first appeared at 16:40:35"), which misses the summary bonus. Fix: a code guard; the summary must state the alert count (computed by code), else one repair round, then the factual template. While fixing it we found the count itself came from a tool list capped at 25 rows, so it would have said 25, not 43. New summary: "43 alerts were raised regarding restricted zone entries, repeat vehicles, and night persons, alongside a low-battery event."
 - Known LLM wording limits disclosed, not tuned: a cached answer calls 14:02 and 15:00 alerts "tonight"; object counts on the day are tracks (365 cars), not distinct vehicles, because only vehicles are re-identified and tracks split across clips.
 - UI: compact spacing, plainer copy, a 5-step tour (including Add a rule), live eval metrics on the About page, and fixed stale facts on Start (12 clips, 08:12–23:10).
+
+## S9: Report
+- Report follows the brief's own list of topics rather than the plan's outline; the check enforces the headings, the exact metric values from `metrics.json`, images and the live link on page 1.
+- Agent recommendations shown against the rule's default: the agent raised a night-gate alert's human action to DISPATCH_GUARD and changed a repeat-vehicle drone action to ZOOM; the code's safety override replaced TRACK with RETURN_TO_DOCK at 17% battery.
+- Writing against the code caught 3 draft errors (7 tools not 5, the human-action list, loiter 120 s not 60 s): every claim was checked against the code or the database before it went in.
