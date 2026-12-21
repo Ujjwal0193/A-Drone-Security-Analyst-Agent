@@ -50,10 +50,10 @@ One session = one section below. Start each session fresh and type: **`Start ses
 
 Usage tips:
 - **Switch models early in a session or start a new one.** A late switch makes the new model re-read the whole conversation, which costs usage.
-- Opus uses up Pro limits several times faster. Keep it for S4 design, the S7 layout pass, S8 design, S9, S10 QA, and stuck debugging.
+- Opus uses up Pro limits several times faster. Keep it for S4 design, S8 design, S9, and stuck debugging.
 - Point to files instead of pasting long logs. Use `/compact` once if the context grows and the task is nearly done.
 
-## Schedule (deadline: **Fri 11 Dec 2026, 19:30 IST**, hard)
+## Schedule (deadline: **Thu 11 Dec 2026, 19:30 IST**, hard)
 
 The agent checks the time with `TZ=Asia/Kolkata date` at the start and end of each session. **Time boxes are hard.** If a session runs **30 min** past its box:
 1. cut the next item on the plan's §10.1 cut order
@@ -64,20 +64,20 @@ Being late is worse than missing a feature.
 
 | ID | Session | Time box (IST) | Model |
 |---|---|---|---|
-| S0 | Planning (done) | Thu 10 Dec, until 15:45 | Opus high |
-| S1 | Foundation: env, schemas, text pipeline, index | Thu 15:45–17:45 | Sonnet medium |
-| S2 | Event builder, rules, safety guard | Thu 17:45–19:45 | Sonnet high |
-| — | Break · **you:** clip hunt (S3 human part) | Thu 19:45–20:15 | — |
-| S4 | Agent core | Thu 20:15–22:30 | Opus high ⇄ Sonnet medium |
-| S5 | Skeleton dashboard + **first deploy** | Thu 22:30–23:45 | Sonnet medium (Opus only if deploy breaks twice) |
-| S3 | Clips, zones, day manifest (agent part) | Thu 23:45–00:45 (or Fri 08:00–09:00) | Sonnet low → medium |
-| S6 | Offline perception + vehicle re-ID | Fri 09:00–11:30 | Sonnet high (Opus if re-ID matches are wrong) |
-| S7 | Full dashboard + caches + redeploy | Fri 11:30–13:30 | Opus high (layout, demo story) ⇄ Sonnet medium |
-| S8 | Rule compiler, scenario generator (15), eval harness | Fri 13:30–15:00 | Opus high ⇄ Sonnet medium |
-| S9 | Report PDF | Fri 15:00–17:00 | Opus high (Sonnet high if Opus limits are hit) |
-| S10 | Video script, final QA, SUBMISSION.md | Fri 17:00–18:00 | Opus high |
-| — | **You:** record the video in the portal, then submit all 3 links | Fri 18:00–19:00 | — |
-| — | Buffer: don't plan work here | Fri 19:00–19:30 | — |
+| S0 | Planning (done) | Wed 10 Dec, until 15:45 | Opus high |
+| S1 | Foundation: env, schemas, text pipeline, index | Wed 15:45–17:45 | Sonnet medium |
+| S2 | Event builder, rules, safety guard | Wed 17:45–19:45 | Sonnet high |
+| — | Break · **you:** clip hunt (S3 human part) | Wed 19:45–20:15 | — |
+| S4 | Agent core | Wed 20:15–22:30 | Opus high ⇄ Sonnet medium |
+| S5 | Skeleton dashboard + **first deploy** | Wed 22:30–23:45 | Sonnet medium |
+| S3 | Clips, zones, day manifest (agent part) | Wed 23:45–00:45 (or Thu 08:00–09:00) | Sonnet low → medium |
+| S6 | Offline perception + vehicle re-ID | Thu 09:00–11:30 | Sonnet high |
+| S7 | Full dashboard + caches + redeploy | Thu 11:30–13:30 | Sonnet medium |
+| S8 | Rule compiler, scenario generator (15), eval harness | Thu 13:30–15:00 | Opus high ⇄ Sonnet medium |
+| S9 | Report PDF | Thu 15:00–17:00 | Opus high (Sonnet high if Opus limits are hit) |
+| S10 | Video script, final QA, SUBMISSION.md | Thu 17:00–18:00 | Sonnet medium |
+| — | **You:** record the video (5–8 min, shared as a link), put the report on Drive, then submit all 3 links | Thu 18:00–19:00 | — |
+| — | Buffer: don't plan work here | Thu 19:00–19:30 | — |
 
 **Cuts made in advance because of the deadline:**
 - No property map.
@@ -85,7 +85,7 @@ Being late is worse than missing a feature.
 - The generated suite is 15 scenarios, not 40.
 - The report is 6 pages.
 
-**If Pro usage limits hit mid-session:** switch to Sonnet medium and carry on. Never wait out a limit on Friday.
+**If Pro usage limits hit mid-session:** switch to Sonnet medium and carry on. Never wait out a limit on Thursday.
 
 ---
 
@@ -258,7 +258,7 @@ Being late is worse than missing a feature.
 ## S5: Skeleton dashboard + first deploy
 
 **Read first:** plan §5.12 (pages 3, 4, 6), §6.7, §9.
-**Model:** Sonnet 5.5 · medium. Use Opus only if deployment breaks twice.
+**Model:** Sonnet 5.5 · medium.
 **Your part:** create a free Hugging Face account and a **public** Space. Use the Streamlit SDK if offered, otherwise the Docker template. Run `! hf auth login` in the prompt. Add the API keys as Space secrets.
 
 **What and why**
@@ -295,7 +295,7 @@ Being late is worse than missing a feature.
 ## S6: Offline perception + vehicle re-ID
 
 **Read first:** plan §5.0, §5.1, §5.3–§5.7, §6.1, §6.3.
-**Model:** Sonnet 5.5 · high. Opus medium is optional for the τ (re-ID threshold) sweep analysis. Switch to Opus if re-ID gives wrong matches.
+**Model:** Sonnet 5.5 · high. Opus medium is optional for the τ (re-ID threshold) sweep analysis.
 
 **What and why**
 - Build `perception/run_offline.py`, which reads the manifest and runs, for each segment:
@@ -338,7 +338,7 @@ Being late is worse than missing a feature.
 ## S7: Full dashboard + caches + redeploy
 
 **Read first:** plan §5.12, §4.1, §6.5 (caching rows), §6.7.
-**Model:** Opus 5.5 · high for a short pass on the layout and the demo story ⇄ **switch** to Sonnet 5.5 · medium to build. Load the `dataviz` skill before building any chart.
+**Model:** Sonnet 5.5 · medium. Load the `dataviz` skill before building any chart.
 
 **What and why**
 - Build all the pages in §5.12:
@@ -467,8 +467,8 @@ Mermaid diagrams are rendered to PNG. **Permission:** pick whichever route works
 ## S10: Video prep, final QA, submission
 
 **Read first:** plan §12, `report/report.md` (summary sections), the Current status in `workdone.md`.
-**Model:** Opus 5.5 · high: use the live app like a sceptical evaluator.
-**Your part:** record the 5-minute voiced walkthrough **in the assignment portal**, then submit all three links.
+**Model:** Sonnet 5.5 · medium.
+**Your part:** record one 5 to 8 minute voiced screen recording, share it as a link (Drive, unlisted YouTube or Loom), put the report on Google Drive as a shareable link, then submit all three links (each viewable by anyone with the link) before **Wed 23 Dec 2026, 10:30 IST**.
 
 **What and why**
 - Write `report/video_script.md`, timed to §12: 80% demo, 20% process, including your first prompt from `PROMPTS.md`.
@@ -479,7 +479,7 @@ Mermaid diagrams are rendered to PNG. **Permission:** pick whichever route works
 - **Why:** a video without voiceover is rejected outright, and a broken link at review time wastes everything else.
 
 **What excellent looks like**
-- The script fits 5 minutes at a natural pace (600–750 words).
+- The script fits 5 to 8 minutes at a natural pace (600–750 words is about 5 minutes; stay under 8:00).
 - Every demo step has been rehearsed against the live app.
 - The process part shows real prompts and one AI mistake that was caught.
 - All three links open in incognito.

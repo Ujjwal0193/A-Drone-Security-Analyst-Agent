@@ -28,10 +28,36 @@ def cited(citations: list[Citation], known: dict[int, str]) -> list[Citation]:
     return [Citation(frame_id=i, ts=known[i]) for i in ids]
 
 
-def ask(question: str, chain: Chain, toolbox: Toolbox) -> Answer:
-    toolbox.reset()
+FOLLOW_UP_TURNS = 2
+FOLLOW_UP_CHARS = 400
 
-    given = " ".join([question, *(toolbox.span() or ())])
+
+def request_text(question: str, earlier: list[tuple[str, str]] | None) -> str:
+    """The question, after the last few turns so that "it" or "that car" can be resolved."""
+    turns = (earlier or [])[-FOLLOW_UP_TURNS:]
+    if not turns:
+        return question
+    lines = [
+        "Earlier in this conversation (context only: find the evidence again with your tools "
+        "and cite frames they return):"
+    ]
+    for asked, said in turns:
+        lines += [f"Q: {asked[:FOLLOW_UP_CHARS]}", f"A: {said[:FOLLOW_UP_CHARS]}"]
+    return "\n".join([*lines, "", f"New question: {question}"])
+
+
+def ask(
+    question: str,
+    chain: Chain,
+    toolbox: Toolbox,
+    earlier: list[tuple[str, str]] | None = None,
+) -> Answer:
+    """`earlier`: (question, answer) turns before this one, oldest first; the last two are sent."""
+    toolbox.reset()
+    request = request_text(question, earlier)
+
+    # times the visitor (or an earlier, already checked answer) wrote may be repeated
+    given = " ".join([request, *(toolbox.span() or ())])
 
     def grounded(value: QAAnswer) -> str | None:
         allowed = toolbox.seen_times | {s + sec for s, sec in CLOCK.findall(given)}
@@ -47,13 +73,16 @@ def ask(question: str, chain: Chain, toolbox: Toolbox) -> Answer:
         outcome = loop.run(
             chain,
             qa_system(toolbox.span(), toolbox.zones()),
-            question,
+            request,
             QAAnswer,
             toolbox=toolbox,
             check=grounded,
         )
     except (NoProvider, loop.AgentError):
-        return template_answer(question, toolbox, degraded=chain.status == "degraded")
+        before = earlier[-1][0] if earlier else ""
+        return template_answer(
+            question, toolbox, degraded=chain.status == "degraded", earlier_question=before
+        )
     value: QAAnswer = outcome.value
     return Answer(
         answer=value.answer,
@@ -65,13 +94,22 @@ def ask(question: str, chain: Chain, toolbox: Toolbox) -> Answer:
     )
 
 
-def template_answer(question: str, toolbox: Toolbox, degraded: bool = False) -> Answer:
-    """No LLM: search for the colours, makes and object words in the question."""
-    toolbox.reset()
-    words = normalise_text(question).replace("?", " ").split()
+def _keywords(text: str) -> tuple[list[str], list[str]]:
+    words = normalise_text(text).replace("?", " ").split()
     terms = [w.strip(".,!'\"") for w in words]
     classes = [w for w in terms if canonical_class(w)]
-    keywords = [w for w in terms if w in COLOURS or w in MAKES] + classes
+    return terms, [w for w in terms if w in COLOURS or w in MAKES] + classes
+
+
+def template_answer(
+    question: str, toolbox: Toolbox, degraded: bool = False, earlier_question: str = ""
+) -> Answer:
+    """No LLM: search for the colours, makes and object words in the question (or, for a vague
+    follow-up such as "when did it leave?", in the question before it)."""
+    toolbox.reset()
+    terms, keywords = _keywords(question)
+    if not keywords and earlier_question and "alert" not in " ".join(terms):
+        keywords = _keywords(earlier_question)[1]
 
     def done(text, citations, no_evidence=False):
         return Answer(

@@ -32,6 +32,6 @@ st.navigation(
         st.Page("views/ask.py", title="Ask the agent", icon=":material/chat:"),
         st.Page("views/scenarios.py", title="Scenario runner", icon=":material/science:"),
         st.Page("views/rule_book.py", title="Rules", url_path="rules", icon=":material/rule:"),
-        st.Page("views/about.py", title="About and evaluation", icon=":material/info:"),
+        st.Page("views/about.py", title="How it works", icon=":material/info:"),
     ]
 ).run()

@@ -313,3 +313,46 @@ def test_rules_page_compiles_backtests_and_enables(monkeypatch):
     assert any("Back-test" in m.value for m in at.markdown)
     at.button[1].click().run()  # enable
     assert len(at.session_state["owner_rules"]) == 1
+
+
+def test_timeline_cards_carry_the_last_caption_instead_of_a_blank():
+    at = run_page("views/timeline.py")
+    text = texts(at)
+    assert "(caption of an earlier frame)" not in text
+    assert "same scene as 08:12:00" in text
+    assert "A blue car is parked" in text
+
+
+def test_frame_details_show_the_caption_it_borrows():
+    at = run_page("views/timeline.py", timeline_frame=4)  # uncaptioned; frame 1 describes it
+    assert not at.exception
+    text = texts(at)
+    assert "A blue car is parked" in text
+    assert "frame 1 at 08:12:00" in text
+
+
+def test_a_follow_up_question_sends_the_earlier_turn_to_the_agent():
+    def reply(text):
+        return say({"answer": text, "citations": [{"frame_id": 1}], "no_evidence": False})
+
+    search = use(("search_frames", {"text": "blue truck"}))
+    fake = FakeProvider(search, reply("At 23:58."), search, reply("It was blue."))
+    at = run_page("views/ask.py", recording="night_intrusion", chain=Chain([fake]))
+    at.chat_input[0].set_value("When did the blue truck come?").run()
+    at.chat_input[0].set_value("What colour was it?").run()
+    assert not at.exception
+    follow_up = fake.calls[2][1][0]["text"]
+    assert "When did the blue truck come?" in follow_up and "At 23:58." in follow_up
+    assert follow_up.rstrip().endswith("What colour was it?")
+
+
+def test_the_how_it_works_page_walks_through_one_frame_and_scaling():
+    at = run_page("views/about.py")
+    assert not at.exception
+    assert at.title[0].value == "How it works"
+    text = texts(at) + "\n" + "\n".join(s.value for s in at.subheader)
+    for step in ("What happens to one frame", "Detect and track", "Rules", "Safety guard",
+                 "Agent", "How it scales", "Feature spec", "Evaluation"):
+        assert step in text, step
+    tables = "\n".join(str(t.value) for t in at.table) if at.table else ""
+    assert "Live monitor" in text + tables

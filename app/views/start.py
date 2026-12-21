@@ -78,15 +78,15 @@ st.caption(
 # ---- checklist: brief → where to see it --------------------------------------------------
 st.subheader("What the brief asks for, and where to find it")
 checklist = [
-    ("Feature spec", "Value to the owner + 3 key requirements", "views/about.py", "About"),
-    ("Architecture", "Telemetry + video → events → rules → index → agent", "views/about.py", "About"),
+    ("Feature spec", "Value to the owner + 3 key requirements", "views/about.py", "How it works"),
+    ("Architecture", "One frame, step by step: detect → log → rules → agent", "views/about.py", "How it works"),
     ("Prototype", "Text frames + telemetry, run live; paste your own", "views/scenarios.py", "Scenarios"),
     ("AI-generated component", "Plain-English rule → checked rule → back-test", "views/rule_book.py", "Rules"),
     ("Frame-by-frame index", "SQLite + full-text search; query by time or object", "views/timeline.py", "Timeline"),
-    ("Testing", "505 tests + 15 generated scenarios, measured", "views/about.py", "About"),
+    ("Testing", "500+ tests + 15 generated scenarios, measured", "views/about.py", "How it works"),
     ("Dashboard ★", "Live monitor: video, telemetry, alerts on one clock", "views/monitor.py", "Monitor"),
     ("Video summary ★", "One-sentence AI summary (above)", "views/ask.py", "Ask"),
-    ("Follow-up questions ★", '"What objects were in the video?" with cited frames', "views/ask.py", "Ask"),
+    ("Follow-up questions ★", 'Ask, then follow up ("what colour was it?"); answers cite frames', "views/ask.py", "Ask"),
 ]
 for i in range(0, len(checklist), 3):
     row = st.columns(3)

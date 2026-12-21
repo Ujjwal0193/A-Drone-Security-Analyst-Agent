@@ -73,6 +73,7 @@ GUIDES = {
     ],
     "Live monitor": [
         "Press **play** on the video, or pick a segment.",
+        "Under the video: what the camera sees and the event log.",
         "Alerts appear on the right when the system raised them.",
         "Try **s8 at 16:40**: low battery makes the drone return to dock.",
     ],
@@ -85,6 +86,7 @@ GUIDES = {
     "Ask the agent": [
         "Pick a recording.",
         "Click a suggested question, or type your own.",
+        "Follow-ups work: try *what colour was it?* after a question about a vehicle.",
         "Each answer cites frames; open **Tool calls** to see what it looked up.",
     ],
     "Scenario runner": [
@@ -97,10 +99,11 @@ GUIDES = {
         "Type a rule in plain English and press **Compile**.",
         "Check the back-test, then **Enable** it and try it on a scenario.",
     ],
-    "About and evaluation": [
-        "Feature spec and architecture are at the top.",
-        "Measured results are under **Evaluation**.",
-        "Video sources and known gaps are in the expanders.",
+    "How it works": [
+        "The table walks one frame through the system, step by step.",
+        "Feature spec, architecture and scaling follow.",
+        "Measured results are under **Evaluation**; video sources and known gaps are in the "
+        "expanders.",
     ],
 }
 

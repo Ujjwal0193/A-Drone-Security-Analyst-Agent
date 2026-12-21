@@ -8,7 +8,7 @@ answers questions about the day with the frames that back each answer.
 
 The app has seven pages: **Start here**, **Live monitor** (the simulated patrol day replayed with
 its clips, alerts and telemetry), **Timeline and search**, **Ask the agent**, **Scenario runner**
-(built-in text scenarios, or paste your own), **Rules** and **About and evaluation**.
+(built-in text scenarios, or paste your own), **Rules** and **How it works**.
 
 The video day is a composite: 14 segments from 12 clips (stock footage, screen recordings, a
 neighbour's home CCTV and the owner's own night camera) on one simulated clock, with synthetic telemetry. Segments s9 and s12 replay

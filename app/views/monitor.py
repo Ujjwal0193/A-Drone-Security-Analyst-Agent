@@ -39,12 +39,14 @@ start = player.start_at(data, st.query_params.get("t"))
 
 st.caption(
     "The patrol day, replayed as if live. Press play, drag the bar or jump to a segment: "
-    "clock, telemetry and alerts follow the video. Gaps between segments are skipped."
+    "the clock, telemetry, what the camera sees, the event log and the alerts all follow the "
+    "video. Gaps between segments are skipped."
 )
 page = (
     TEMPLATE.read_text()
     .replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
     .replace("__START__", json.dumps(start))
+    .replace("__LOG_LINES__", str(player.LOG_LINES))
 )
 # every text from the day or a model is HTML-escaped in app/player.py
-st.iframe(page, height=760)
+st.iframe(page, height=940)

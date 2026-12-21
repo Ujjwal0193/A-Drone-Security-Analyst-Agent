@@ -5,10 +5,17 @@ precomputed here and the browser only looks up the latest entry at or before the
 - `telemetry`: a sample every half second of footage
 - `feeds`: the alert feed as HTML, one snapshot per moment it changes (an alert is raised or a
   safety override takes effect), built with the tested replay helpers.
-All text from the day (captions, reasons, model replies) is HTML-escaped.
+- `captions`: what the camera sees, in words: each captioned frame, carried forward until the next
+  one. Each segment starts with an empty row, so a caption never runs into the next clip.
+- `logs`: the event log lines ("Blue car spotted at driveway, 08:12."); the browser shows the last
+  `LOG_LINES` at or before the playhead.
+All text from the day (captions, reasons, model replies) is HTML-escaped in the feed; captions and
+log lines are plain text with tags removed, and the browser sets them with textContent.
 """
 
+import re
 from bisect import bisect_right
+from datetime import datetime
 from html import escape
 
 from app import replay
@@ -17,6 +24,13 @@ from core.index import Index
 STEP_S = 0.5
 SEVERITY_CLASS = {"CRITICAL": "red", "HIGH": "red", "MED": "orange", "LOW": "yellow"}
 STATIC = "app/static/clips"
+LOG_LINES = 6
+_TAG = re.compile(r"<[^>]*>")
+
+
+def _text(value: str | None) -> str:
+    """Plain text: no tags (captions are wrapped in <untrusted>) and no stray angle brackets."""
+    return " ".join(_TAG.sub("", value or "").replace("<", "").replace(">", "").split())
 
 
 def _place(zone: str | None) -> str:
@@ -38,6 +52,8 @@ def _alert_html(alert, triage) -> str:
         note = f"Agent triage ({triage.provider}): {triage.alert.reason}"
         if triage.guards:
             note += " Code guards: " + "; ".join(triage.guards)
+        if triage.tool_calls:
+            note += " Tools used: " + ", ".join(c.get("name", "?") for c in triage.tool_calls)
         parts.append(f'<p class="muted">{escape(note)}</p>')
     return '<div class="alert">' + "".join(parts) + "</div>"
 
@@ -120,7 +136,56 @@ def build(index: Index, triaged: dict, rule_names: dict | None = None) -> dict:
         _, now = replay.at_playhead(spans, t)
         feeds.append({"t": t, "html": _feed_html(alerts, now, rule_names, triaged)})
 
-    return {"segments": segs, "total": total, "telemetry": telemetry, "feeds": feeds}
+    return {
+        "segments": segs,
+        "total": total,
+        "telemetry": telemetry,
+        "feeds": feeds,
+        "captions": _captions(index, spans, segs),
+        "logs": _logs(index, spans, total),
+    }
+
+
+def _captions(index: Index, spans, segs: list[dict]) -> list[dict]:
+    rows = [
+        {"t": float(s["offset"]), "seg": s["id"], "frame_id": None, "at": "", "text": ""}
+        for s in segs
+    ]
+    ends = {s["id"]: s["offset"] + s["seconds"] for s in segs}
+    for frame in index.query_frames():
+        text = _text(frame["caption"])
+        if not text or frame["segment_id"] not in ends:
+            continue
+        t = replay.playhead_of(spans, datetime.fromisoformat(frame["ts"]))
+        if t >= ends[frame["segment_id"]]:  # the clip's last instant is the next clip's first
+            continue
+        rows.append(
+            {
+                "t": t,
+                "seg": frame["segment_id"],
+                "frame_id": frame["frame_id"],
+                "at": frame["ts"][11:19],
+                "text": text,
+            }
+        )
+    # the empty row of a segment comes before a caption at the same moment
+    rows.sort(key=lambda r: (r["t"], r["frame_id"] is not None))
+    return rows
+
+
+def _logs(index: Index, spans, total: float) -> list[dict]:
+    rows, last = [], None
+    for event in index.query_events():
+        line = _text(event.attributes.get("log"))
+        if not line or line == last:  # one tracker often logs the same line twice in a row
+            continue
+        t = replay.playhead_of(spans, event.ts)
+        if t > total:
+            continue
+        rows.append({"t": t, "line": line})
+        last = line
+    rows.sort(key=lambda r: r["t"])
+    return rows
 
 
 def _latest(rows: list[dict], t: float) -> dict | None:
@@ -134,6 +199,16 @@ def feed_at(data: dict, t: float) -> str:
 
 def telemetry_at(data: dict, t: float) -> dict | None:
     return _latest(data["telemetry"], t)
+
+
+def caption_at(data: dict, t: float) -> dict | None:
+    row = _latest(data["captions"], t)
+    return row if row and row["text"] else None
+
+
+def log_at(data: dict, t: float) -> list[dict]:
+    i = bisect_right([r["t"] for r in data["logs"]], t)
+    return data["logs"][max(0, i - LOG_LINES) : i]
 
 
 def start_at(data: dict, raw: str | None) -> float:

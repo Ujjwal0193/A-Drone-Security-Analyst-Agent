@@ -33,6 +33,16 @@ def clean(text: str | None) -> str:
     return common.plain(TAG.sub("", text or ""))
 
 
+def card_caption(frame: dict, by_id: dict) -> str:
+    """A frame's own caption, or the earlier caption that still describes its scene."""
+    if own := clean(frame["caption"]):
+        return own[:90]
+    ref = by_id.get(frame.get("caption_ref"))
+    if ref and (borrowed := clean(ref["caption"])):
+        return f"same scene as {ref['ts'][11:19]}: {borrowed[:70]}"
+    return "no caption for this frame"
+
+
 def search_terms(text: str) -> tuple[str, bool]:
     """Keywords for the full-text index, and whether the input reads like a question."""
     words = re.findall(r"[\w-]+", text.lower())
@@ -53,7 +63,12 @@ def details(index: Index, frame_id: int) -> None:
         image, info = st.columns([3, 2])
         if row and row["thumb"] and (common.DATA / row["thumb"]).is_file():
             image.image(str(common.DATA / row["thumb"]))
-        info.markdown(f"**Caption:** {clean(frame['caption']) or 'none'}")
+        caption = clean(frame["caption"]) or "none"
+        if (ref := frame.get("caption_from_frame")) is not None:
+            at = index.db.execute("SELECT ts FROM frames WHERE frame_id = ?", [ref]).fetchone()
+            when = f" at {at['ts'][11:19]}" if at else ""
+            caption += f" *(same scene: caption of frame {ref}{when})*"
+        info.markdown(f"**Caption:** {caption}")
         telemetry = frame["telemetry"]
         battery = telemetry["battery"]
         info.markdown(
@@ -89,6 +104,7 @@ def frames_tab(index: Index) -> None:
     first = datetime.fromisoformat(every[0]["ts"])
     last = datetime.fromisoformat(every[-1]["ts"])
     zones = sorted({f["camera_zone"] for f in every if f["camera_zone"]})
+    by_id = {f["frame_id"]: f for f in every}
 
     query = st.text_input(
         "Search the captions",
@@ -136,8 +152,9 @@ def frames_tab(index: Index) -> None:
                 thumb = frame.get("thumb")
                 if thumb and (common.DATA / thumb).is_file():
                     st.image(str(common.DATA / thumb))
-                caption = clean(frame["caption"]) or "(caption of an earlier frame)"
-                st.caption(f"{frame['ts'][11:19]} · {frame['camera_zone']} · {caption[:90]}")
+                st.caption(
+                    f"{frame['ts'][11:19]} · {frame['camera_zone']} · {card_caption(frame, by_id)}"
+                )
                 if st.button("Details", key=f"frame_{frame['frame_id']}"):
                     state["timeline_frame"] = frame["frame_id"]
                     st.rerun()

@@ -597,7 +597,29 @@ def s9() -> None:
     print("  ok live app URL on page 1")
 
 
-CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7, "s8": s8, "s9": s9}
+def s10() -> None:
+    script = ROOT / "report" / "video_script.md"
+    require(script.exists(), "report/video_script.md missing")
+    # spoken lines start with "> "; headings and stage directions are not counted
+    spoken = [l[2:] for l in script.read_text().splitlines() if l.startswith("> ")]
+    words = sum(len(l.split()) for l in spoken)
+    require(600 <= words <= 750, f"video script has {words} spoken words, expected 600-750")
+    print(f"  ok video script {words} spoken words")
+
+    require((ROOT / "report" / "demo_checklist.md").exists(), "report/demo_checklist.md missing")
+    require((ROOT / "report" / "report.pdf").exists(), "report/report.pdf missing")
+    print("  ok demo checklist and report.pdf exist")
+
+    _public_url_ok()
+
+    sub = ROOT / "SUBMISSION.md"
+    require(sub.exists(), "SUBMISSION.md missing")
+    links = set(re.findall(r"https://[^\s)>\]]+", sub.read_text()))
+    require(len(links) >= 3, f"SUBMISSION.md has {len(links)} distinct https:// links, expected 3")
+    print(f"  ok SUBMISSION.md has {len(links)} https:// links")
+
+
+CHECKS = {"s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5, "s6": s6, "s7": s7, "s8": s8, "s9": s9, "s10": s10}
 
 
 def main() -> int:

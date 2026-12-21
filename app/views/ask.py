@@ -44,7 +44,10 @@ if (day := cache.summary(recording)) is not None:
     with st.expander("Summary of this recording", expanded=not history):
         st.markdown(common.plain(day.text))
 
-st.caption("Try one of these, or type your own question below.")
+st.caption(
+    "Try one of these, or type your own question below. Follow-ups such as "
+    "\"what colour was it?\" work: the agent sees your last two questions."
+)
 clicked = None
 for i, starter in enumerate(common.STARTERS[recording]):
     if st.button(starter, key=f"starter_{i}", width="stretch"):
@@ -67,7 +70,8 @@ if question:
             with st.spinner("Looking through the recording..."):
                 # a new connection per request: SQLite objects stay on one thread
                 with Index(common.recording_db(recording)) as index:
-                    reply = ask(question, common.chain(), Toolbox(index))
+                    earlier = [(asked, said.answer) for asked, said, _ in history]
+                    reply = ask(question, common.chain(), Toolbox(index), earlier=earlier)
         show(reply, was_cached)
     history.append((question, reply, was_cached))
     if not was_cached and common.chain().status == "degraded":

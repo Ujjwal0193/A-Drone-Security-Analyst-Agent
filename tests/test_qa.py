@@ -105,3 +105,50 @@ def test_template_alert_question_without_alerts_says_so(scenario):
     _, box = scenario("normal_day")
     result = ask("Were any alerts raised?", Chain([]), box)
     assert result.answer == "No alerts were raised in this recording."
+
+
+# follow-up questions: the last turns go along as context, the evidence rules stay the same
+
+
+def test_a_follow_up_carries_the_earlier_turns_to_the_model(scenario):
+    _, box = scenario("night_intrusion")
+    fake = FakeProvider(use(SEARCH), answer("It was blue.", 1))
+    earlier = [("When did the truck come?", "At 23:58 (frame 1).")]
+    result = ask("What colour was it?", Chain([fake], sleep=lambda s: None), box, earlier=earlier)
+    first_request = fake.calls[0][1][0]["text"]
+    assert "When did the truck come?" in first_request and "At 23:58 (frame 1)." in first_request
+    assert first_request.rstrip().endswith("What colour was it?")
+    assert result.mode == "agent" and [c.frame_id for c in result.citations] == [1]
+
+
+def test_only_the_last_turns_are_sent(scenario):
+    _, box = scenario("night_intrusion")
+    fake = FakeProvider(use(SEARCH), answer("Blue.", 1))
+    earlier = [(f"question {i}?", f"answer {i}.") for i in range(5)]
+    ask("And then?", Chain([fake], sleep=lambda s: None), box, earlier=earlier)
+    request = fake.calls[0][1][0]["text"]
+    assert "question 4?" in request and "question 3?" in request
+    assert "question 2?" not in request
+
+
+def test_a_time_repeated_from_the_earlier_answer_is_not_called_invented(scenario):
+    _, box = scenario("night_intrusion")
+    llm = agent(answer("As said, it came at 23:58.", no_evidence=True))
+    earlier = [("When did the truck come?", "At 23:58.")]
+    result = ask("Remind me when?", llm, box, earlier=earlier)
+    assert result.mode == "agent"
+
+
+def test_without_earlier_turns_the_request_is_just_the_question(scenario):
+    _, box = scenario("night_intrusion")
+    fake = FakeProvider(use(SEARCH), answer("At 23:58.", 1))
+    ask("When did the blue truck come?", Chain([fake], sleep=lambda s: None), box)
+    assert fake.calls[0][1][0]["text"] == "When did the blue truck come?"
+
+
+def test_without_a_model_a_vague_follow_up_uses_the_earlier_question_keywords(scenario):
+    _, box = scenario("night_intrusion")
+    earlier = [("When did the blue truck come?", "blue truck: 1 frames, first at 23:58.")]
+    result = ask("And what time did it leave?", Chain([]), box, earlier=earlier)
+    assert result.mode == "template"
+    assert "blue truck" in result.answer and result.citations

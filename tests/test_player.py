@@ -85,3 +85,55 @@ def test_start_position_is_clamped():
     assert player.start_at(data, "-5") == 0.0
     assert player.start_at(data, "abc") == 0.0
     assert player.start_at(data, "12.5") == 12.5
+
+
+# "Now seeing" caption and event log under the video (what the frame shows, in words)
+
+
+def test_the_first_frame_is_described_at_the_start():
+    data = _build()
+    assert player.caption_at(data, 0.0)["text"].startswith("A blue car is parked")
+
+
+def test_a_caption_never_leaks_into_the_next_segment():
+    data = _build()
+    with common.day_index() as index:
+        seg_of = {f["frame_id"]: f["segment_id"] for f in index.query_frames()}
+    for seg in data["segments"]:
+        for t in (seg["offset"], seg["offset"] + seg["seconds"] / 2):
+            row = player.caption_at(data, t)
+            assert row is None or row["seg"] == seg["id"]
+    assert all(seg_of[row["frame_id"]] == row["seg"] for row in data["captions"] if row["text"])
+
+
+def test_captions_are_plain_text():
+    data = _build()
+    texts = [row["text"] for row in data["captions"]]
+    assert sum(1 for t in texts if t) > 100
+    assert not any("<" in t or ">" in t for t in texts)
+
+
+def test_the_log_shows_the_latest_lines_up_to_the_playhead():
+    data = _build()
+    early = player.log_at(data, 0.0)
+    assert "Blue car spotted at driveway, 08:12." in [row["line"] for row in early]
+    later = player.log_at(data, _t(data, "08:12:11"))
+    assert "Yellow car spotted at driveway, 08:12." in [row["line"] for row in later]
+    assert len(later) <= player.LOG_LINES
+    assert [row["t"] for row in later] == sorted(row["t"] for row in later)
+
+
+def test_the_log_never_shows_the_future():
+    data = _build()
+    t = _t(data, "16:40:20")
+    assert all(row["t"] <= t for row in player.log_at(data, t))
+
+
+def test_the_triage_note_lists_the_tools_the_agent_called():
+    with common.day_index() as index:
+        first = index.query_alerts()[0]
+    calls = [{"name": "get_entity_history", "args": {}}, {"name": "get_drone_state", "args": {}}]
+    result = TriageResult(alert=first, mode="agent", provider="gemini", guards=[], tool_calls=calls)
+    data = _build({first.alert_id: result})
+    html = player.feed_at(data, data["total"])
+    assert "Tools used: get_entity_history, get_drone_state" in html

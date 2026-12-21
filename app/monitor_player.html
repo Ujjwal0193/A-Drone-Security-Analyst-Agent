@@ -28,7 +28,7 @@
   .tele small { color:var(--muted); display:block; font-size:12px; }
   .tele b { font-size:22px; font-variant-numeric:tabular-nums; }
   .tele b.low { color:var(--accent); }
-  #feed { max-height:400px; overflow:auto; padding-right:4px; }
+  #feed { max-height:560px; overflow:auto; padding-right:4px; }
   #feed h4 { margin:0 0 8px; font-size:18px; }
   .info { background:#172d43; color:#c7e2ff; border-radius:8px; padding:12px; }
   details { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
@@ -39,6 +39,13 @@
   .chip { display:inline-block; border-radius:6px; padding:1px 7px; font-size:12px; margin-right:4px; }
   .chip.blue { background:#1c3a5e; color:#9cc7ff; } .chip.violet { background:#3b2a5e; color:#cdb6ff; }
   .chip.red { background:#5e1c1c; color:#ffb0b0; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-top:10px; }
+  .box small { color:var(--muted); display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px; }
+  #seeing { min-height:2.6em; }
+  #log { list-style:none; margin:0; padding:0; font-size:14px; font-variant-numeric:tabular-nums; }
+  #log li { padding:2px 0; border-bottom:1px solid var(--line); }
+  #log li:last-child { border-bottom:none; color:var(--text); font-weight:600; }
+  #log li { color:var(--muted); }
   .sev.red { color:#ff6b6b; } .sev.orange { color:#ffa94d; } .sev.yellow { color:#ffd43b; } .sev.gray { color:var(--muted); }
 </style>
 </head>
@@ -55,6 +62,8 @@
       <div class="label" id="label"></div>
       <video id="video" muted playsinline preload="auto"></video>
       <div class="note" id="note"></div>
+      <div class="box"><small>Now seeing <span id="seenAt"></span></small><div id="seeing">-</div></div>
+      <div class="box"><small>Event log (newest last)</small><ul id="log"></ul></div>
     </div>
     <div>
       <div class="clock"><span id="clock">--:--:--</span><span class="state" id="state">paused</span></div>
@@ -73,7 +82,7 @@ const D = __DATA__;
 const START = __START__;
 const $ = (id) => document.getElementById(id);
 const video = $("video"), segs = D.segments;
-let seg = -1, playing = false, feedIdx = -1, firstFeed = true;
+let seg = -1, playing = false, feedIdx = -1, firstFeed = true, capIdx = -2, logIdx = -2;
 const opened = new Map();  // incident id -> open, as the visitor left it
 
 function segAt(t) {
@@ -139,6 +148,23 @@ function render(t) {
     $("alt").textContent = p.alt; $("battery").textContent = p.battery;
     $("battery").classList.toggle("low", p.battery < 20);
     $("status").textContent = p.status; $("dock").textContent = p.dock;
+  }
+  const c = latest(D.captions, t);
+  if (c !== capIdx) {
+    capIdx = c;
+    const row = c >= 0 ? D.captions[c] : null;
+    const ok = row && row.text && row.seg === segs[seg].id;
+    $("seeing").textContent = ok ? row.text : "No description yet for this clip.";
+    $("seenAt").textContent = ok ? `(frame at ${row.at})` : "";
+  }
+  const l = latest(D.logs, t);
+  if (l !== logIdx) {
+    logIdx = l;
+    const ul = $("log");
+    ul.replaceChildren();
+    const rows = D.logs.slice(Math.max(0, l + 1 - __LOG_LINES__), l + 1);
+    if (!rows.length) { const li = document.createElement("li"); li.textContent = "Nothing logged yet."; ul.appendChild(li); }
+    rows.forEach((r) => { const li = document.createElement("li"); li.textContent = r.line; ul.appendChild(li); });
   }
   const f = Math.max(latest(D.feeds, t), 0);
   if (f !== feedIdx) {

@@ -2,7 +2,7 @@
 
 ## Current status
 - **Last session:** S9 report ✅ (2026-12-11, 18:32–18:55 IST) · **Next session:** S10 video prep + final QA → type `Start session S10.` (keep it minimal)
-- **Deadline:** **Fri 2026-12-11, 19:30 IST** (hard). At 18:55 about 35 min are left: S10 minimum is a final live-app check, the submission links and the user's recording.
+- **Deadline:** **Wed 2026-12-23, 10:30 IST** (hard). The company re-issued the brief on 2026-12-21 (`FlytBase Agentic AI Assignment (1).pdf`), replacing the old Fri 2026-12-11 19:30 deadline. Only the submission rules changed: the report must be a PDF or Google Doc **shared as a Drive link**, and the video is **5 to 8 min**, voiced, **shared as a link** (Drive, unlisted YouTube or Loom), not recorded in the portal. S10 minimum: a final live-app check, the report on Drive, the user's recording and the three links.
 
 | S0 | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | S9 | S10 |
 |---|---|---|---|---|---|---|---|---|---|---|
