@@ -226,6 +226,11 @@ def entities_tab(index: Index) -> None:
         )
 
 
+st.caption(
+    "IDs: **V-025** is vehicle 25 and **P-003** is person 3, numbered in the order they were "
+    "first seen. A vehicle keeps its ID when it returns (matched by appearance); a person is "
+    "followed only while in view, so a new visit gets a new number."
+)
 with Index(common.recording_db(recording)) as index:
     frames, events, entities = st.tabs(["Frames", "Events", "Vehicles"])
     with frames:

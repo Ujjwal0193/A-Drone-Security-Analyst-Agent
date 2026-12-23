@@ -188,6 +188,7 @@ function tick() {
 segs.forEach((s) => {
   const b = document.createElement("button");
   b.className = "pill"; b.textContent = `${s.id} · ${s.start.slice(0, 5)}`;
+  b.title = s.label;
   b.onclick = () => seek(s.offset, playing);
   $("pills").appendChild(b);
 });

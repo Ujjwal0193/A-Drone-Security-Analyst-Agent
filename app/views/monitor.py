@@ -50,3 +50,12 @@ page = (
 )
 # every text from the day or a model is HTML-escaped in app/player.py
 st.iframe(page, height=940)
+
+with st.expander("What the segment buttons mean (s1 to s14)"):
+    st.markdown(
+        "The day is 14 segments, each a real clip placed at a time on the property clock. "
+        "Hover a button to see its label.\n\n"
+        + "\n".join(
+            f"- **{s['id']}** · {s['start'][:5]} · {s['label']}" for s in data["segments"]
+        )
+    )

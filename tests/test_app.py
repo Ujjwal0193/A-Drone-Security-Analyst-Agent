@@ -356,3 +356,20 @@ def test_the_how_it_works_page_walks_through_one_frame_and_scaling():
         assert step in text, step
     tables = "\n".join(str(t.value) for t in at.table) if at.table else ""
     assert "Live monitor" in text + tables
+
+
+def test_the_monitor_explains_each_segment_button():
+    at = run_page("views/monitor.py")
+    assert not at.exception
+    key = texts(at)
+    assert "s1" in key and "08:12" in key
+    assert "s9" in key and "Replayed footage of s1" in key
+    srcdoc = at.get("iframe")[0].proto.srcdoc
+    assert "b.title = s.label" in srcdoc
+
+
+def test_the_timeline_explains_vehicle_and_person_ids():
+    at = run_page("views/timeline.py")
+    assert not at.exception
+    key = texts(at)
+    assert "V-" in key and "P-" in key and "returns" in key
